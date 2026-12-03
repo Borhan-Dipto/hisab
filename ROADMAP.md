@@ -15,7 +15,7 @@ Rules for every step:
 - [x] `reconcile()` — match by order id, consignment id, then phone + amount
 - [x] Summary totals and outstanding amount
 - [x] CSV parsing with header auto-detection (`src/lib/csv`)
-- [ ] Column mapping model: map any CSV header to an `Order` / `PayoutLine` field
+- [x] Column mapping model: map any CSV header to an `Order` / `PayoutLine` field
 - [ ] Header guessing for English and Bangla column names (e.g. "Invoice", "ইনভয়েস", "COD Amount")
 - [ ] Row-level validation with readable errors (bad amount, bad phone, missing id)
 - [ ] Duplicate detection: same order id twice in orders, or paid twice in payouts
