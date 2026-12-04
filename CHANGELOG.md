@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-04
+- Row-level validation (`src/lib/mapping/validate`): turns a mapped CSV row into a real `Order` or `PayoutLine`, with a readable error for anything that doesn't check out — a missing or unusable order id, a COD/collected/paid amount that isn't a number, or a payout status word the engine doesn't recognise (now covers common English and Bangla courier status text: "Complete", "RTS", "ডেলিভারড", etc). A row missing one of those is left out, with the reason reported; a bad phone number, or a missing delivery/COD charge column, doesn't lose the whole row — reconciling can still proceed without them. 20 new unit tests.
 - Header guessing (`src/lib/mapping/guess`): auto-fills the column mapping by recognising common English and Bangla header text — "Invoice"/"ইনভয়েস" for order id, "COD Amount"/"টাকা" for the COD amount, courier terms like "Consignment No"/"AWB" for the tracking id, and the payout-report equivalents ("Collected Amount", "Paid Amount", "সংগৃহীত টাকা", etc). Matches case- and punctuation-insensitively, and never assigns one column to two fields, so a shop with a differently-worded export still gets a sensible starting mapping instead of an empty one. 11 new unit tests.
 
 ## 2026-12-03

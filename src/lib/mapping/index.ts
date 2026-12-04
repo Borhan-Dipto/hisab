@@ -10,3 +10,6 @@ export { applyMapping, applyMappingToRows, unmappedFields, validateMapping } fro
 export type { MappingProblem } from "./apply";
 export { guessMapping, guessOrderMapping, guessPayoutLineMapping } from "./guess";
 export { ORDER_FIELD_SYNONYMS, PAYOUT_LINE_FIELD_SYNONYMS } from "./synonyms";
+export { normalizeStatus } from "./status";
+export { validateOrderRows, validatePayoutLineRows } from "./validate";
+export type { RowError, ValidatedRows } from "./validate";
