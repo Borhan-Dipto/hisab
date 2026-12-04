@@ -8,6 +8,8 @@ Rules for every step:
 - Real behaviour only: no filler commits, no placeholder features.
 - Every change to `src/lib` comes with tests.
 - Courier presets are marked **unverified** until checked against a real export.
+- "Done" means launched and able to make money, not just feature-complete — see
+  Phase 5 below, and the owner's project doc `portfolio-strategy.md` for why.
 
 ## Phase 1 — Reconciliation engine
 - [x] Core types for orders and courier payout lines
@@ -52,3 +54,26 @@ Rules for every step:
 - [ ] End-to-end test of the full upload → results flow
 - [ ] Deploy to Vercel and add the live link
 - [ ] v1.0.0 release notes
+
+## Phase 5 — Launch: accounts, billing and go-live
+
+A finished engine and a polished UI are not "done" — hisab is meant to be a real
+product a shop owner can sign up for and pay for, not a portfolio demo. See the
+project's business-strategy doc for the full reasoning; this phase is its
+checklist for hisab specifically.
+
+- [ ] User accounts (email magic link or Google sign-in) — saved mappings and
+      run history per shop, instead of re-mapping columns on every visit
+- [ ] Keep history across multiple couriers and payout periods, not just the
+      latest upload
+- [ ] Pricing page: a free tier (one shop, manual upload, no saved history) and
+      a paid tier (saved presets, multi-courier, full history, PDF/CSV export)
+- [ ] Billing: manual bKash/Nagad payment + manual activation to start; move to
+      SSLCommerz (bKash/Nagad/Rocket/cards) once there's real paying demand
+- [ ] Usage limits enforced per plan (e.g. a free-tier monthly order cap)
+- [ ] Terms of Service and Privacy Policy — the app handles real customer order
+      data, so this is explicit, not boilerplate
+- [ ] Production deploy on a real custom domain
+- [ ] Launch bar met: a stranger lands on the page, understands the problem in
+      one scroll, can try it free with their own CSV, and can subscribe without
+      emailing Borhan to ask how
