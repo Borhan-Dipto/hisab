@@ -16,7 +16,7 @@ Rules for every step:
 - [x] Summary totals and outstanding amount
 - [x] CSV parsing with header auto-detection (`src/lib/csv`)
 - [x] Column mapping model: map any CSV header to an `Order` / `PayoutLine` field
-- [ ] Header guessing for English and Bangla column names (e.g. "Invoice", "ইনভয়েস", "COD Amount")
+- [x] Header guessing for English and Bangla column names (e.g. "Invoice", "ইনভয়েস", "COD Amount")
 - [ ] Row-level validation with readable errors (bad amount, bad phone, missing id)
 - [ ] Duplicate detection: same order id twice in orders, or paid twice in payouts
 - [ ] Overdue detection: delivered but unpaid for more than N days

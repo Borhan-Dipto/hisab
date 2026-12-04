@@ -8,3 +8,5 @@ export type {
 export { ORDER_FIELDS, REQUIRED_ORDER_FIELDS, PAYOUT_LINE_FIELDS, REQUIRED_PAYOUT_LINE_FIELDS } from "./types";
 export { applyMapping, applyMappingToRows, unmappedFields, validateMapping } from "./apply";
 export type { MappingProblem } from "./apply";
+export { guessMapping, guessOrderMapping, guessPayoutLineMapping } from "./guess";
+export { ORDER_FIELD_SYNONYMS, PAYOUT_LINE_FIELD_SYNONYMS } from "./synonyms";

@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-04
+- Header guessing (`src/lib/mapping/guess`): auto-fills the column mapping by recognising common English and Bangla header text — "Invoice"/"ইনভয়েস" for order id, "COD Amount"/"টাকা" for the COD amount, courier terms like "Consignment No"/"AWB" for the tracking id, and the payout-report equivalents ("Collected Amount", "Paid Amount", "সংগৃহীত টাকা", etc). Matches case- and punctuation-insensitively, and never assigns one column to two fields, so a shop with a differently-worded export still gets a sensible starting mapping instead of an empty one. 11 new unit tests.
+
 ## 2026-12-03
 - Column mapping model (`src/lib/mapping`): lets a shop tell Hisab which CSV column supplies each `Order` field (order id, COD amount, phone, customer name, consignment id, date) or `PayoutLine` field (order id, status, collected, delivery charge, COD charge, paid, paid-on date). Applies a mapping to every row, and flags a mapping that leaves a required field unmapped or points at a column that isn't actually in the file. Doesn't yet guess the mapping automatically or parse the mapped values into numbers/dates — that's the next two roadmap steps. 13 unit tests.
 
