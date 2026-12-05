@@ -39,7 +39,7 @@ Rules for every step:
 - [x] Printable report for a payout period
 - [x] Dark mode
 - [x] Accessibility pass (keyboard, focus, contrast, screen-reader labels)
-- [ ] Handle 20,000+ rows smoothly (parse in a web worker)
+- [x] Handle 20,000+ rows smoothly (parse in a web worker)
 
 ## Phase 3 — Courier presets
 - [ ] Steadfast payout report preset (**unverified**)
