@@ -13,6 +13,12 @@ export interface ZoneRates {
   /** The zone's name as the shop would recognise it, e.g. "inside_dhaka". Matched exactly. */
   zone: string;
   tier: WeightTier;
+  /**
+   * What this zone charges when a parcel is returned instead of delivered. Many couriers charge
+   * the same as a forward delivery, so this defaults to `tier` when omitted; set it only when the
+   * courier's return fee genuinely differs (a flat fee, a discount, etc).
+   */
+  returnTier?: WeightTier;
 }
 
 /** A courier's delivery and COD charge structure, used to work out what a payout line should have cost. */

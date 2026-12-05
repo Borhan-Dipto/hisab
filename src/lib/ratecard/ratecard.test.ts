@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { codChargeFor, deliveryChargeFor, expectedCharges, rateCardZone } from "./ratecard";
+import { codChargeFor, deliveryChargeFor, expectedCharges, expectedReturnCharge, rateCardZone } from "./ratecard";
 import type { RateCard, WeightTier } from "./types";
 
 const insideDhaka: WeightTier = { baseWeightKg: 1, baseCharge: 60, extraPerKg: 15 };
@@ -9,6 +9,11 @@ const card: RateCard = {
   zones: [
     { zone: "inside_dhaka", tier: insideDhaka },
     { zone: "outside_dhaka", tier: { baseWeightKg: 1, baseCharge: 110, extraPerKg: 15 } },
+    {
+      zone: "with_return_fee",
+      tier: { baseWeightKg: 1, baseCharge: 60, extraPerKg: 15 },
+      returnTier: { baseWeightKg: 1, baseCharge: 30, extraPerKg: 15 },
+    },
   ],
   codChargePercent: 1,
   codChargeMin: 10,
@@ -81,5 +86,20 @@ describe("expectedCharges", () => {
 
   it("returns undefined for a zone the card has no rates for", () => {
     expect(expectedCharges(card, "sylhet", 1, 1000)).toBeUndefined();
+  });
+});
+
+describe("expectedReturnCharge", () => {
+  it("falls back to the forward delivery tier when the zone sets no return tier", () => {
+    expect(expectedReturnCharge(card, "inside_dhaka", 2)).toBe(75); // same as deliveryChargeFor
+  });
+
+  it("uses the zone's own return tier when it has one", () => {
+    expect(expectedReturnCharge(card, "with_return_fee", 1)).toBe(30);
+    expect(expectedReturnCharge(card, "with_return_fee", 2)).toBe(45); // 30 + 1*15
+  });
+
+  it("returns undefined for a zone the card has no rates for", () => {
+    expect(expectedReturnCharge(card, "sylhet", 1)).toBeUndefined();
   });
 });

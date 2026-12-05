@@ -24,7 +24,7 @@ Rules for every step:
 - [x] Overdue detection: delivered but unpaid for more than N days
 - [x] Courier rate card model (delivery charge by zone and weight, COD % charge)
 - [x] Overcharge detection against the rate card
-- [ ] Return-charge checks for returned parcels
+- [x] Return-charge checks for returned parcels
 
 ## Phase 2 — The app
 - [ ] Upload screen: drop orders CSV and payout CSV

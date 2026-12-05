@@ -29,6 +29,17 @@ export function rateCardZone(card: RateCard, zone: string) {
 }
 
 /**
+ * Works out what a courier should charge to return a parcel in the given zone at the given
+ * weight — `returnTier` when the zone sets one, otherwise the same as a forward delivery.
+ * Returns `undefined` when the card has no rates for the zone at all.
+ */
+export function expectedReturnCharge(card: RateCard, zone: string, weightKg: number): number | undefined {
+  const zoneRates = rateCardZone(card, zone);
+  if (!zoneRates) return undefined;
+  return deliveryChargeFor(zoneRates.returnTier ?? zoneRates.tier, weightKg);
+}
+
+/**
  * Works out what a courier should charge in total for one parcel: delivery charge by zone and
  * weight, plus the COD charge on the amount collected. Returns `undefined` when the card has no
  * rates for the given zone, rather than guessing at a default.
