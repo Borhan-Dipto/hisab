@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { readCsvFile } from "@/lib/csv";
+import { parseCsv, readCsvFile } from "@/lib/csv";
 import type { ParsedCsv } from "@/lib/csv";
 import {
   guessOrderMapping,
@@ -13,9 +13,11 @@ import {
   validateMapping,
 } from "@/lib/mapping";
 import type { OrderColumnMapping, PayoutLineColumnMapping } from "@/lib/mapping";
+import { downloadTextFile } from "./download-text-file";
 import { FileDropzone } from "./file-dropzone";
 import { MappingForm } from "./mapping-form";
 import { ResultsTable } from "./results-table";
+import { SAMPLE_ORDERS_CSV, SAMPLE_PAYOUT_CSV } from "./sample-data";
 import { SummaryCards } from "./summary-cards";
 import { ORDER_FIELD_LABELS, PAYOUT_LINE_FIELD_LABELS } from "./field-labels";
 import { buildReconciliation } from "./build-reconciliation";
@@ -76,6 +78,15 @@ export function UploadWorkspace() {
     }
   }
 
+  function loadSampleData() {
+    const parsedOrders = parseCsv(SAMPLE_ORDERS_CSV);
+    const parsedPayouts = parseCsv(SAMPLE_PAYOUT_CSV);
+    setOrders({ fileName: "sample-orders.csv", parsed: parsedOrders });
+    setPayouts({ fileName: "sample-payout.csv", parsed: parsedPayouts });
+    setOrdersMapping(guessOrderMapping(parsedOrders.cleanHeaders));
+    setPayoutsMapping(guessPayoutLineMapping(parsedPayouts.cleanHeaders));
+  }
+
   const ordersSummary = summarize(orders);
   const payoutsSummary = summarize(payouts);
   const bothReady =
@@ -95,7 +106,37 @@ export function UploadWorkspace() {
   }, [mappingsReady, orders.parsed, payouts.parsed, ordersMapping, payoutsMapping]);
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex min-w-0 flex-col gap-8">
+      <div className="flex flex-col gap-2 rounded-xl border border-dashed border-neutral-300 p-4 text-sm dark:border-neutral-700">
+        <p className="text-neutral-600 dark:text-neutral-300">
+          New here? Load a made-up shop&apos;s orders and payout report to see how reconciliation works, or download
+          the two files to see the format hisab expects.
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={loadSampleData}
+            className="rounded-md bg-neutral-900 px-3 py-1.5 font-medium text-white hover:bg-neutral-700 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200"
+          >
+            Try with sample data
+          </button>
+          <button
+            type="button"
+            onClick={() => downloadTextFile(SAMPLE_ORDERS_CSV, "hisab-sample-orders.csv")}
+            className="rounded-md border border-neutral-300 px-3 py-1.5 font-medium hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-800"
+          >
+            Download sample orders.csv
+          </button>
+          <button
+            type="button"
+            onClick={() => downloadTextFile(SAMPLE_PAYOUT_CSV, "hisab-sample-payout.csv")}
+            className="rounded-md border border-neutral-300 px-3 py-1.5 font-medium hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-800"
+          >
+            Download sample payout.csv
+          </button>
+        </div>
+      </div>
+
       <div className="grid gap-4 sm:grid-cols-2">
         <FileDropzone
           label="Orders CSV"
@@ -145,7 +186,7 @@ export function UploadWorkspace() {
       )}
 
       {built && (
-        <div className="flex flex-col gap-4">
+        <div className="flex min-w-0 flex-col gap-4">
           <div className="flex flex-col gap-3">
             <h2 className="text-lg font-semibold">Results</h2>
             <SummaryCards summary={built.reconciliation.summary} />

@@ -33,7 +33,7 @@ Rules for every step:
 - [x] Summary cards: billed, collected, fees, paid, still owed
 - [x] Order detail drawer explaining each number
 - [x] Export results to CSV
-- [ ] Download a sample dataset and a "try with sample data" button
+- [x] Download a sample dataset and a "try with sample data" button
 - [ ] Remember column mappings per courier in the browser
 - [ ] Bangla / English interface toggle
 - [ ] Printable report for a payout period

@@ -3,6 +3,7 @@
 import { Fragment, useId, useMemo, useState } from "react";
 import type { OrderResult, ResultStatus } from "@/lib/reconcile";
 import { describeResult } from "./describe-result";
+import { downloadTextFile } from "./download-text-file";
 import { buildResultsCsv } from "./export-csv";
 import { formatTaka } from "./format-taka";
 import { STATUS_LABELS, STATUS_ORDER } from "./status-labels";
@@ -60,21 +61,13 @@ export function ResultsTable({ results }: ResultsTableProps) {
     // Prepend a UTF-8 BOM so spreadsheet software (Excel in particular) renders Bangla
     // customer names correctly instead of guessing the wrong encoding.
     const csv = "﻿" + buildResultsCsv(filtered);
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
     const today = new Date().toISOString().slice(0, 10);
     const suffix = statusFilter === "all" ? "all" : statusFilter;
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `hisab-results-${suffix}-${today}.csv`;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
+    downloadTextFile(csv, `hisab-results-${suffix}-${today}.csv`);
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex min-w-0 flex-col gap-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex flex-col gap-1">
           <label htmlFor="result-status-filter" className="text-sm font-medium">
@@ -123,7 +116,7 @@ export function ResultsTable({ results }: ResultsTableProps) {
         </button>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-neutral-200 dark:border-neutral-800">
+      <div className="relative min-w-0 overflow-x-auto rounded-xl border border-neutral-200 dark:border-neutral-800">
         <table className="w-full min-w-[640px] text-left text-sm">
           <thead className="border-b border-neutral-200 bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900">
             <tr>
