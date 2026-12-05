@@ -21,7 +21,7 @@ Rules for every step:
 - [x] Header guessing for English and Bangla column names (e.g. "Invoice", "ইনভয়েস", "COD Amount")
 - [x] Row-level validation with readable errors (bad amount, bad phone, missing id)
 - [x] Duplicate detection: same order id twice in orders, or paid twice in payouts
-- [ ] Overdue detection: delivered but unpaid for more than N days
+- [x] Overdue detection: delivered but unpaid for more than N days
 - [ ] Courier rate card model (delivery charge by zone and weight, COD % charge)
 - [ ] Overcharge detection against the rate card
 - [ ] Return-charge checks for returned parcels
