@@ -15,15 +15,18 @@ import {
   validateMapping,
 } from "@/lib/mapping";
 import type { OrderColumnMapping, PayoutLineColumnMapping, OrderField, PayoutLineField } from "@/lib/mapping";
-import { browserMappingStore } from "./browser-mapping-store";
+import { browserStorage } from "./browser-storage";
 import { downloadTextFile } from "./download-text-file";
 import { FileDropzone } from "./file-dropzone";
+import { STRINGS } from "./i18n";
+import type { Locale } from "./i18n";
 import { MappingForm } from "./mapping-form";
 import { ResultsTable } from "./results-table";
 import { SAMPLE_ORDERS_CSV, SAMPLE_PAYOUT_CSV } from "./sample-data";
 import { SummaryCards } from "./summary-cards";
 import { ORDER_FIELD_LABELS, PAYOUT_LINE_FIELD_LABELS } from "./field-labels";
 import { buildReconciliation } from "./build-reconciliation";
+import { useLocale } from "./use-locale";
 
 interface SlotState {
   fileName?: string;
@@ -32,18 +35,15 @@ interface SlotState {
   readError?: string;
 }
 
-function summarize(slot: SlotState): { status?: string; hasError: boolean } {
+function summarize(slot: SlotState, t: (typeof STRINGS)[Locale]): { status?: string; hasError: boolean } {
   if (slot.readError) return { status: slot.readError, hasError: true };
   if (!slot.parsed) return { hasError: false };
 
   const { rows, errors } = slot.parsed;
   if (errors.length > 0) {
-    const rowWord = rows.length === 1 ? "row" : "rows";
-    const problemWord = errors.length === 1 ? "problem" : "problems";
-    return { status: `${rows.length} ${rowWord} read, ${errors.length} ${problemWord} found`, hasError: true };
+    return { status: t.rowsReadWithProblems(rows.length, errors.length), hasError: true };
   }
-  const rowWord = rows.length === 1 ? "row" : "rows";
-  return { status: `${rows.length} ${rowWord} read`, hasError: false };
+  return { status: t.rowsRead(rows.length), hasError: false };
 }
 
 /**
@@ -51,35 +51,39 @@ function summarize(slot: SlotState): { status?: string; hasError: boolean } {
  * courier's payout report, one CSV each. Reads and parses both in the browser — nothing is sent
  * anywhere — reports row counts or problems immediately, guesses how each file's columns map to
  * the fields the engine needs (letting the owner fix anything the guess got wrong), and once
- * both mappings are complete, reconciles the two files and shows the results.
+ * both mappings are complete, reconciles the two files and shows the results. The whole interface
+ * — including this component's own heading — switches between English and Bangla with the toggle
+ * at the top right; see `src/app/upload/i18n.ts` for what that does and doesn't cover.
  */
 export function UploadWorkspace() {
+  const [locale, setLocale] = useLocale();
   const [orders, setOrders] = useState<SlotState>({});
   const [payouts, setPayouts] = useState<SlotState>({});
   const [ordersMapping, setOrdersMapping] = useState<OrderColumnMapping>({});
   const [payoutsMapping, setPayoutsMapping] = useState<PayoutLineColumnMapping>({});
 
+  const t = STRINGS[locale];
+
   /** A previously-corrected mapping for this exact set of headers, when the shop (or one of its
    * couriers) has uploaded this file shape before — falls back to the guess otherwise. */
   function ordersMappingFor(headers: readonly string[]): OrderColumnMapping {
-    return loadRememberedMapping<OrderField>(browserMappingStore(), "orders", headers) ?? guessOrderMapping(headers);
+    return loadRememberedMapping<OrderField>(browserStorage(), "orders", headers) ?? guessOrderMapping(headers);
   }
 
   function payoutsMappingFor(headers: readonly string[]): PayoutLineColumnMapping {
     return (
-      loadRememberedMapping<PayoutLineField>(browserMappingStore(), "payouts", headers) ??
-      guessPayoutLineMapping(headers)
+      loadRememberedMapping<PayoutLineField>(browserStorage(), "payouts", headers) ?? guessPayoutLineMapping(headers)
     );
   }
 
   function handleOrdersMappingChange(mapping: OrderColumnMapping) {
     setOrdersMapping(mapping);
-    if (orders.parsed) rememberMapping(browserMappingStore(), "orders", orders.parsed.cleanHeaders, mapping);
+    if (orders.parsed) rememberMapping(browserStorage(), "orders", orders.parsed.cleanHeaders, mapping);
   }
 
   function handlePayoutsMappingChange(mapping: PayoutLineColumnMapping) {
     setPayoutsMapping(mapping);
-    if (payouts.parsed) rememberMapping(browserMappingStore(), "payouts", payouts.parsed.cleanHeaders, mapping);
+    if (payouts.parsed) rememberMapping(browserStorage(), "payouts", payouts.parsed.cleanHeaders, mapping);
   }
 
   async function handleOrdersFile(file: File) {
@@ -89,7 +93,7 @@ export function UploadWorkspace() {
       setOrders({ fileName: file.name, parsed });
       setOrdersMapping(ordersMappingFor(parsed.cleanHeaders));
     } catch {
-      setOrders({ fileName: file.name, readError: "Could not read this file. Try exporting it again." });
+      setOrders({ fileName: file.name, readError: t.fileReadError });
     }
   }
 
@@ -100,7 +104,7 @@ export function UploadWorkspace() {
       setPayouts({ fileName: file.name, parsed });
       setPayoutsMapping(payoutsMappingFor(parsed.cleanHeaders));
     } catch {
-      setPayouts({ fileName: file.name, readError: "Could not read this file. Try exporting it again." });
+      setPayouts({ fileName: file.name, readError: t.fileReadError });
     }
   }
 
@@ -113,8 +117,8 @@ export function UploadWorkspace() {
     setPayoutsMapping(payoutsMappingFor(parsedPayouts.cleanHeaders));
   }
 
-  const ordersSummary = summarize(orders);
-  const payoutsSummary = summarize(payouts);
+  const ordersSummary = summarize(orders, t);
+  const payoutsSummary = summarize(payouts, t);
   const bothReady =
     !!orders.parsed && orders.parsed.rows.length > 0 && !!payouts.parsed && payouts.parsed.rows.length > 0;
 
@@ -133,48 +137,80 @@ export function UploadWorkspace() {
 
   return (
     <div className="flex min-w-0 flex-col gap-8">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex flex-col gap-4">
+          <h1 className="text-4xl font-bold tracking-tight">{t.appTitle}</h1>
+          <p className="text-lg leading-relaxed text-neutral-600 dark:text-neutral-300">{t.appIntro}</p>
+        </div>
+        <div role="group" aria-label="Language / ভাষা" className="flex shrink-0 gap-1 rounded-md border border-neutral-300 p-0.5 dark:border-neutral-700">
+          <button
+            type="button"
+            onClick={() => setLocale("en")}
+            aria-pressed={locale === "en"}
+            className={`rounded px-2 py-1 text-sm font-medium ${
+              locale === "en"
+                ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900"
+                : "text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800"
+            }`}
+          >
+            English
+          </button>
+          <button
+            type="button"
+            onClick={() => setLocale("bn")}
+            aria-pressed={locale === "bn"}
+            className={`rounded px-2 py-1 text-sm font-medium ${
+              locale === "bn"
+                ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900"
+                : "text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800"
+            }`}
+          >
+            বাংলা
+          </button>
+        </div>
+      </div>
+
       <div className="flex flex-col gap-2 rounded-xl border border-dashed border-neutral-300 p-4 text-sm dark:border-neutral-700">
-        <p className="text-neutral-600 dark:text-neutral-300">
-          New here? Load a made-up shop&apos;s orders and payout report to see how reconciliation works, or download
-          the two files to see the format hisab expects.
-        </p>
+        <p className="text-neutral-600 dark:text-neutral-300">{t.sampleBannerIntro}</p>
         <div className="flex flex-wrap gap-3">
           <button
             type="button"
             onClick={loadSampleData}
             className="rounded-md bg-neutral-900 px-3 py-1.5 font-medium text-white hover:bg-neutral-700 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200"
           >
-            Try with sample data
+            {t.trySampleButton}
           </button>
           <button
             type="button"
             onClick={() => downloadTextFile(SAMPLE_ORDERS_CSV, "hisab-sample-orders.csv")}
             className="rounded-md border border-neutral-300 px-3 py-1.5 font-medium hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-800"
           >
-            Download sample orders.csv
+            {t.downloadSampleOrders}
           </button>
           <button
             type="button"
             onClick={() => downloadTextFile(SAMPLE_PAYOUT_CSV, "hisab-sample-payout.csv")}
             className="rounded-md border border-neutral-300 px-3 py-1.5 font-medium hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-800"
           >
-            Download sample payout.csv
+            {t.downloadSamplePayout}
           </button>
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <FileDropzone
-          label="Orders CSV"
-          hint="The order list you export from your own shop or sales channel."
+          label={t.ordersDropzoneLabel}
+          hint={t.ordersDropzoneHint}
+          dropPrompt={t.dropzonePrompt}
           fileName={orders.fileName}
           status={ordersSummary.status}
           hasError={ordersSummary.hasError}
           onFile={handleOrdersFile}
         />
         <FileDropzone
-          label="Payout CSV"
-          hint="The settlement or payout report your courier sent you."
+          label={t.payoutDropzoneLabel}
+          hint={t.payoutDropzoneHint}
+          dropPrompt={t.dropzonePrompt}
           fileName={payouts.fileName}
           status={payoutsSummary.status}
           hasError={payoutsSummary.hasError}
@@ -184,28 +220,27 @@ export function UploadWorkspace() {
 
       {bothReady && (
         <div className="flex flex-col gap-4">
-          <p className="text-sm text-neutral-600 dark:text-neutral-300">
-            We&apos;ve guessed which column is which below — check them and fix anything that&apos;s wrong before
-            continuing.
-          </p>
+          <p className="text-sm text-neutral-600 dark:text-neutral-300">{t.mappingIntro}</p>
           <div className="grid gap-6 sm:grid-cols-2">
             <MappingForm
-              title="Orders CSV columns"
+              title={t.ordersMappingTitle}
               headers={orders.parsed!.cleanHeaders}
               fields={ORDER_FIELDS}
               requiredFields={REQUIRED_ORDER_FIELDS}
-              labels={ORDER_FIELD_LABELS}
+              labels={ORDER_FIELD_LABELS[locale]}
               mapping={ordersMapping}
               onChange={handleOrdersMappingChange}
+              locale={locale}
             />
             <MappingForm
-              title="Payout CSV columns"
+              title={t.payoutMappingTitle}
               headers={payouts.parsed!.cleanHeaders}
               fields={PAYOUT_LINE_FIELDS}
               requiredFields={REQUIRED_PAYOUT_LINE_FIELDS}
-              labels={PAYOUT_LINE_FIELD_LABELS}
+              labels={PAYOUT_LINE_FIELD_LABELS[locale]}
               mapping={payoutsMapping}
               onChange={handlePayoutsMappingChange}
+              locale={locale}
             />
           </div>
         </div>
@@ -214,25 +249,20 @@ export function UploadWorkspace() {
       {built && (
         <div className="flex min-w-0 flex-col gap-4">
           <div className="flex flex-col gap-3">
-            <h2 className="text-lg font-semibold">Results</h2>
-            <SummaryCards summary={built.reconciliation.summary} />
+            <h2 className="text-lg font-semibold">{t.resultsHeading}</h2>
+            <SummaryCards summary={built.reconciliation.summary} locale={locale} />
             {(built.orderErrors.length > 0 || built.payoutErrors.length > 0) && (
               <p className="text-sm text-amber-700 dark:text-amber-400">
-                {built.orderErrors.length + built.payoutErrors.length} row
-                {built.orderErrors.length + built.payoutErrors.length === 1 ? "" : "s"} had a problem and
-                {built.orderErrors.length + built.payoutErrors.length === 1 ? " was" : " were"} left out — fix the
-                file and upload it again to include them.
+                {t.droppedRowsWarning(built.orderErrors.length + built.payoutErrors.length)}
               </p>
             )}
             {built.reconciliation.unmatchedLines.length > 0 && (
               <p className="text-sm text-amber-700 dark:text-amber-400">
-                {built.reconciliation.unmatchedLines.length} payout line
-                {built.reconciliation.unmatchedLines.length === 1 ? "" : "s"} didn&apos;t match any order — worth
-                checking with the courier.
+                {t.unmatchedLinesWarning(built.reconciliation.unmatchedLines.length)}
               </p>
             )}
           </div>
-          <ResultsTable results={built.reconciliation.results} />
+          <ResultsTable results={built.reconciliation.results} locale={locale} />
         </div>
       )}
     </div>

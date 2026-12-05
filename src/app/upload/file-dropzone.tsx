@@ -15,6 +15,8 @@ export interface FileDropzoneProps {
   status?: string;
   /** True when the file was read but had problems worth flagging. */
   hasError?: boolean;
+  /** The prompt shown before a file is chosen, e.g. "Drop a CSV file here, or click to choose one". */
+  dropPrompt: string;
 }
 
 /**
@@ -22,7 +24,7 @@ export interface FileDropzoneProps {
  * file input wrapped in its label, so Tab, Enter/Space and a screen reader's "browse" all work
  * without any extra handling; drag-and-drop is layered on top for mouse and touch users.
  */
-export function FileDropzone({ label, hint, onFile, fileName, status, hasError }: FileDropzoneProps) {
+export function FileDropzone({ label, hint, onFile, fileName, status, hasError, dropPrompt }: FileDropzoneProps) {
   const inputId = useId();
   const [isDraggingOver, setIsDraggingOver] = useState(false);
   const dragDepth = useRef(0);
@@ -80,7 +82,7 @@ export function FileDropzone({ label, hint, onFile, fileName, status, hasError }
           </span>
         ) : (
           <span className="mt-2 text-sm text-neutral-500 underline underline-offset-2 dark:text-neutral-400">
-            Drop a CSV file here, or click to choose one
+            {dropPrompt}
           </span>
         )}
         {status && (

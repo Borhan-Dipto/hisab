@@ -1,25 +1,29 @@
 import type { Summary } from "@/lib/reconcile";
 import { formatTaka } from "./format-taka";
+import { STRINGS } from "./i18n";
+import type { Locale } from "./i18n";
 
 type SummaryAmountField = "codBilled" | "collected" | "fees" | "paid" | "outstanding";
 
-const CARDS: { field: SummaryAmountField; label: string; emphasize?: boolean }[] = [
-  { field: "codBilled", label: "Billed (COD)" },
-  { field: "collected", label: "Collected" },
-  { field: "fees", label: "Courier fees" },
-  { field: "paid", label: "Paid out" },
-  { field: "outstanding", label: "Still owed", emphasize: true },
-];
-
 export interface SummaryCardsProps {
   summary: Summary;
+  locale: Locale;
 }
 
 /** The five headline numbers from a reconciliation run, at a glance before the full table. */
-export function SummaryCards({ summary }: SummaryCardsProps) {
+export function SummaryCards({ summary, locale }: SummaryCardsProps) {
+  const t = STRINGS[locale];
+  const cards: { field: SummaryAmountField; label: string; emphasize?: boolean }[] = [
+    { field: "codBilled", label: t.cardBilled },
+    { field: "collected", label: t.cardCollected },
+    { field: "fees", label: t.cardFees },
+    { field: "paid", label: t.cardPaid },
+    { field: "outstanding", label: t.cardOutstanding, emphasize: true },
+  ];
+
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-      {CARDS.map((card) => (
+      {cards.map((card) => (
         <div
           key={card.field}
           className={`rounded-xl border p-4 ${

@@ -35,7 +35,7 @@ Rules for every step:
 - [x] Export results to CSV
 - [x] Download a sample dataset and a "try with sample data" button
 - [x] Remember column mappings per courier in the browser
-- [ ] Bangla / English interface toggle
+- [x] Bangla / English interface toggle
 - [ ] Printable report for a payout period
 - [ ] Dark mode
 - [ ] Accessibility pass (keyboard, focus, contrast, screen-reader labels)

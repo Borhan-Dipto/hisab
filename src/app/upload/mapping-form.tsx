@@ -3,6 +3,8 @@
 import { useId } from "react";
 import { validateMapping } from "@/lib/mapping";
 import type { ColumnMapping } from "@/lib/mapping";
+import { STRINGS } from "./i18n";
+import type { Locale } from "./i18n";
 
 export interface MappingFormProps<Field extends string> {
   /** Heading for this file's mapping group, e.g. "Orders CSV columns". */
@@ -14,6 +16,7 @@ export interface MappingFormProps<Field extends string> {
   labels: Record<Field, string>;
   mapping: ColumnMapping<Field>;
   onChange: (mapping: ColumnMapping<Field>) => void;
+  locale: Locale;
 }
 
 /**
@@ -29,8 +32,10 @@ export function MappingForm<Field extends string>({
   labels,
   mapping,
   onChange,
+  locale,
 }: MappingFormProps<Field>) {
   const groupId = useId();
+  const t = STRINGS[locale];
   const problems = validateMapping(mapping, headers, requiredFields);
   const problemsByField = new Map(problems.map((p) => [p.field, p.message]));
   const unmappedRequiredCount = requiredFields.filter((field) => mapping[field] === undefined).length;
@@ -47,11 +52,9 @@ export function MappingForm<Field extends string>({
       <legend className="px-1 text-sm font-medium">{title}</legend>
 
       {unmappedRequiredCount === 0 ? (
-        <p className="text-sm text-green-700 dark:text-green-400">All required columns are matched.</p>
+        <p className="text-sm text-green-700 dark:text-green-400">{t.mappingAllMatched}</p>
       ) : (
-        <p className="text-sm text-amber-700 dark:text-amber-400">
-          {unmappedRequiredCount} required {unmappedRequiredCount === 1 ? "column needs" : "columns need"} a match.
-        </p>
+        <p className="text-sm text-amber-700 dark:text-amber-400">{t.mappingNeedsMatch(unmappedRequiredCount)}</p>
       )}
 
       <div className="flex flex-col gap-2">
@@ -69,7 +72,7 @@ export function MappingForm<Field extends string>({
                       {" "}
                       *
                     </span>
-                    <span className="sr-only"> (required)</span>
+                    <span className="sr-only"> {t.requiredSr}</span>
                   </>
                 )}
               </label>
@@ -82,7 +85,7 @@ export function MappingForm<Field extends string>({
                   problem ? "border-red-400" : "border-neutral-300 dark:border-neutral-700"
                 }`}
               >
-                <option value="">Not mapped</option>
+                <option value="">{t.notMapped}</option>
                 {headers.map((header) => (
                   <option key={header} value={header}>
                     {header}
