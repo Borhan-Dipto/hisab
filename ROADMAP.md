@@ -29,7 +29,7 @@ Rules for every step:
 ## Phase 2 — The app
 - [x] Upload screen: drop orders CSV and payout CSV
 - [x] Column mapping screen with guessed mappings the user can correct
-- [ ] Results table with status filters and search
+- [x] Results table with status filters and search
 - [ ] Summary cards: billed, collected, fees, paid, still owed
 - [ ] Order detail drawer explaining each number
 - [ ] Export results to CSV

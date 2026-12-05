@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { readCsvFile } from "@/lib/csv";
 import type { ParsedCsv } from "@/lib/csv";
 import {
@@ -10,11 +10,14 @@ import {
   PAYOUT_LINE_FIELDS,
   REQUIRED_ORDER_FIELDS,
   REQUIRED_PAYOUT_LINE_FIELDS,
+  validateMapping,
 } from "@/lib/mapping";
 import type { OrderColumnMapping, PayoutLineColumnMapping } from "@/lib/mapping";
 import { FileDropzone } from "./file-dropzone";
 import { MappingForm } from "./mapping-form";
+import { ResultsTable } from "./results-table";
 import { ORDER_FIELD_LABELS, PAYOUT_LINE_FIELD_LABELS } from "./field-labels";
+import { buildReconciliation } from "./build-reconciliation";
 
 interface SlotState {
   fileName?: string;
@@ -40,9 +43,9 @@ function summarize(slot: SlotState): { status?: string; hasError: boolean } {
 /**
  * The reconciliation upload screen: lets the shop owner bring in their own order list and the
  * courier's payout report, one CSV each. Reads and parses both in the browser — nothing is sent
- * anywhere — reports row counts or problems immediately, and once both files are in, guesses how
- * each file's columns map to the fields the reconciliation engine needs, letting the owner fix
- * anything the guess got wrong before going further.
+ * anywhere — reports row counts or problems immediately, guesses how each file's columns map to
+ * the fields the engine needs (letting the owner fix anything the guess got wrong), and once
+ * both mappings are complete, reconciles the two files and shows the results.
  */
 export function UploadWorkspace() {
   const [orders, setOrders] = useState<SlotState>({});
@@ -76,6 +79,19 @@ export function UploadWorkspace() {
   const payoutsSummary = summarize(payouts);
   const bothReady =
     !!orders.parsed && orders.parsed.rows.length > 0 && !!payouts.parsed && payouts.parsed.rows.length > 0;
+
+  const ordersMappingProblems = orders.parsed
+    ? validateMapping(ordersMapping, orders.parsed.cleanHeaders, REQUIRED_ORDER_FIELDS)
+    : [];
+  const payoutsMappingProblems = payouts.parsed
+    ? validateMapping(payoutsMapping, payouts.parsed.cleanHeaders, REQUIRED_PAYOUT_LINE_FIELDS)
+    : [];
+  const mappingsReady = bothReady && ordersMappingProblems.length === 0 && payoutsMappingProblems.length === 0;
+
+  const built = useMemo(() => {
+    if (!mappingsReady || !orders.parsed || !payouts.parsed) return undefined;
+    return buildReconciliation(ordersMapping, orders.parsed.rows, payoutsMapping, payouts.parsed.rows);
+  }, [mappingsReady, orders.parsed, payouts.parsed, ordersMapping, payoutsMapping]);
 
   return (
     <div className="flex flex-col gap-8">
@@ -124,6 +140,34 @@ export function UploadWorkspace() {
               onChange={setPayoutsMapping}
             />
           </div>
+        </div>
+      )}
+
+      {built && (
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1">
+            <h2 className="text-lg font-semibold">Results</h2>
+            <p className="text-sm text-neutral-600 dark:text-neutral-300">
+              You are still owed ৳{built.reconciliation.summary.outstanding.toLocaleString("en-US")} across{" "}
+              {built.reconciliation.summary.orders} order{built.reconciliation.summary.orders === 1 ? "" : "s"}.
+            </p>
+            {(built.orderErrors.length > 0 || built.payoutErrors.length > 0) && (
+              <p className="text-sm text-amber-700 dark:text-amber-400">
+                {built.orderErrors.length + built.payoutErrors.length} row
+                {built.orderErrors.length + built.payoutErrors.length === 1 ? "" : "s"} had a problem and
+                {built.orderErrors.length + built.payoutErrors.length === 1 ? " was" : " were"} left out — fix the
+                file and upload it again to include them.
+              </p>
+            )}
+            {built.reconciliation.unmatchedLines.length > 0 && (
+              <p className="text-sm text-amber-700 dark:text-amber-400">
+                {built.reconciliation.unmatchedLines.length} payout line
+                {built.reconciliation.unmatchedLines.length === 1 ? "" : "s"} didn&apos;t match any order — worth
+                checking with the courier.
+              </p>
+            )}
+          </div>
+          <ResultsTable results={built.reconciliation.results} />
         </div>
       )}
     </div>
