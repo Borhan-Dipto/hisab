@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Fragment, useId, useMemo, useState } from "react";
 import type { OrderResult, ResultStatus } from "@/lib/reconcile";
+import { describeResult } from "./describe-result";
 import { formatTaka } from "./format-taka";
 
 const STATUS_LABELS: Record<ResultStatus, string> = {
@@ -52,6 +53,8 @@ export interface ResultsTableProps {
 export function ResultsTable({ results }: ResultsTableProps) {
   const [statusFilter, setStatusFilter] = useState<ResultStatus | "all">("all");
   const [search, setSearch] = useState("");
+  const [expandedKey, setExpandedKey] = useState<string | null>(null);
+  const idPrefix = useId();
 
   const counts = useMemo(() => {
     const byStatus: Partial<Record<ResultStatus, number>> = {};
@@ -129,43 +132,75 @@ export function ResultsTable({ results }: ResultsTableProps) {
               <th scope="col" className="px-3 py-2 text-right font-medium">
                 Difference
               </th>
+              <th scope="col" className="px-3 py-2 font-medium">
+                <span className="sr-only">Details</span>
+              </th>
             </tr>
           </thead>
           <tbody>
-            {filtered.map((result) => (
-              <tr
-                key={`${result.order.orderId}-${result.order.consignmentId ?? ""}`}
-                className="border-b border-neutral-100 last:border-0 dark:border-neutral-900"
-              >
-                <td className="px-3 py-2">
-                  <div className="font-medium">{result.order.orderId}</div>
-                  {result.order.customerName && (
-                    <div className="text-neutral-500 dark:text-neutral-400">{result.order.customerName}</div>
+            {filtered.map((result) => {
+              const key = `${result.order.orderId}-${result.order.consignmentId ?? ""}`;
+              const detailId = `${idPrefix}-${key}`;
+              const isExpanded = expandedKey === key;
+              return (
+                <Fragment key={key}>
+                  <tr className="border-b border-neutral-100 last:border-0 dark:border-neutral-900">
+                    <td className="px-3 py-2">
+                      <div className="font-medium">{result.order.orderId}</div>
+                      {result.order.customerName && (
+                        <div className="text-neutral-500 dark:text-neutral-400">{result.order.customerName}</div>
+                      )}
+                    </td>
+                    <td className="px-3 py-2">
+                      <span
+                        className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_BADGE_STYLES[result.status]}`}
+                      >
+                        {STATUS_LABELS[result.status]}
+                      </span>
+                    </td>
+                    <td className="px-3 py-2 text-right tabular-nums">{formatTaka(result.collected)}</td>
+                    <td className="px-3 py-2 text-right tabular-nums">{formatTaka(result.fees)}</td>
+                    <td className="px-3 py-2 text-right tabular-nums">{formatTaka(result.expectedPayout)}</td>
+                    <td className="px-3 py-2 text-right tabular-nums">{formatTaka(result.paid)}</td>
+                    <td
+                      className={`px-3 py-2 text-right tabular-nums ${
+                        result.difference < 0 ? "text-red-600 dark:text-red-400" : ""
+                      }`}
+                    >
+                      {formatTaka(result.difference)}
+                    </td>
+                    <td className="px-3 py-2 text-right">
+                      <button
+                        type="button"
+                        aria-expanded={isExpanded}
+                        aria-controls={detailId}
+                        onClick={() => setExpandedKey(isExpanded ? null : key)}
+                        className="rounded-md px-2 py-1 text-neutral-500 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
+                      >
+                        <span aria-hidden="true">{isExpanded ? "▾" : "▸"}</span>
+                        <span className="sr-only">
+                          {isExpanded ? "Hide" : "Show"} details for order {result.order.orderId}
+                        </span>
+                      </button>
+                    </td>
+                  </tr>
+                  {isExpanded && (
+                    <tr id={detailId} className="border-b border-neutral-100 bg-neutral-50 dark:border-neutral-900 dark:bg-neutral-900/50">
+                      <td colSpan={8} className="px-3 py-3">
+                        <ul className="flex flex-col gap-1 text-sm text-neutral-700 dark:text-neutral-300">
+                          {describeResult(result).map((line, i) => (
+                            <li key={i}>{line}</li>
+                          ))}
+                        </ul>
+                      </td>
+                    </tr>
                   )}
-                </td>
-                <td className="px-3 py-2">
-                  <span
-                    className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_BADGE_STYLES[result.status]}`}
-                  >
-                    {STATUS_LABELS[result.status]}
-                  </span>
-                </td>
-                <td className="px-3 py-2 text-right tabular-nums">{formatTaka(result.collected)}</td>
-                <td className="px-3 py-2 text-right tabular-nums">{formatTaka(result.fees)}</td>
-                <td className="px-3 py-2 text-right tabular-nums">{formatTaka(result.expectedPayout)}</td>
-                <td className="px-3 py-2 text-right tabular-nums">{formatTaka(result.paid)}</td>
-                <td
-                  className={`px-3 py-2 text-right tabular-nums ${
-                    result.difference < 0 ? "text-red-600 dark:text-red-400" : ""
-                  }`}
-                >
-                  {formatTaka(result.difference)}
-                </td>
-              </tr>
-            ))}
+                </Fragment>
+              );
+            })}
             {filtered.length === 0 && (
               <tr>
-                <td colSpan={7} className="px-3 py-6 text-center text-neutral-500 dark:text-neutral-400">
+                <td colSpan={8} className="px-3 py-6 text-center text-neutral-500 dark:text-neutral-400">
                   No orders match this filter.
                 </td>
               </tr>

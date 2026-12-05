@@ -31,7 +31,7 @@ Rules for every step:
 - [x] Column mapping screen with guessed mappings the user can correct
 - [x] Results table with status filters and search
 - [x] Summary cards: billed, collected, fees, paid, still owed
-- [ ] Order detail drawer explaining each number
+- [x] Order detail drawer explaining each number
 - [ ] Export results to CSV
 - [ ] Download a sample dataset and a "try with sample data" button
 - [ ] Remember column mappings per courier in the browser
