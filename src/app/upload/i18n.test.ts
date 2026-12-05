@@ -34,4 +34,19 @@ describe("i18n strings", () => {
     expect(STRINGS.en.showDetailsFor("VST-1")).toBe("Show details for order VST-1");
     expect(STRINGS.bn.showDetailsFor("VST-1")).toContain("VST-1");
   });
+
+  it("interpolates a date into the print report's 'generated on' line for both locales", () => {
+    expect(STRINGS.en.printGeneratedOn("2026-12-05")).toBe("Generated on 2026-12-05");
+    expect(STRINGS.bn.printGeneratedOn("2026-12-05")).toContain("2026-12-05");
+  });
+
+  it("pluralises the English print-report order count correctly at the n=1 boundary", () => {
+    expect(STRINGS.en.printOrderCount(1)).toBe("1 order");
+    expect(STRINGS.en.printOrderCount(2)).toBe("2 orders");
+  });
+
+  it("keeps the Bangla print-period placeholder in standard Hindu-Arabic digits, not Bangla numerals", () => {
+    expect(STRINGS.bn.printPeriodPlaceholder).toMatch(/1.{0,2}15/);
+    expect(STRINGS.bn.printPeriodPlaceholder).not.toMatch(/[০-৯]/);
+  });
 });

@@ -65,6 +65,14 @@ export interface UiStrings {
   cardFees: string;
   cardPaid: string;
   cardOutstanding: string;
+  printReportButton: string;
+  printReportTitle: string;
+  printPeriodLabel: string;
+  printPeriodPlaceholder: string;
+  printGeneratedOn: (date: string) => string;
+  printOrderCount: (n: number) => string;
+  printNow: string;
+  printClose: string;
 }
 
 export const STRINGS: Record<Locale, UiStrings> = {
@@ -121,6 +129,14 @@ export const STRINGS: Record<Locale, UiStrings> = {
     cardFees: "Courier fees",
     cardPaid: "Paid out",
     cardOutstanding: "Still owed",
+    printReportButton: "Print report",
+    printReportTitle: "Payout reconciliation report",
+    printPeriodLabel: "Payout period",
+    printPeriodPlaceholder: "e.g. 1–15 December 2026",
+    printGeneratedOn: (date) => `Generated on ${date}`,
+    printOrderCount: (n) => `${n} order${n === 1 ? "" : "s"}`,
+    printNow: "Print",
+    printClose: "Close",
   },
   bn: {
     appTitle: "হিসাব",
@@ -172,5 +188,13 @@ export const STRINGS: Record<Locale, UiStrings> = {
     cardFees: "কুরিয়ার ফি",
     cardPaid: "পরিশোধিত",
     cardOutstanding: "এখনো বকেয়া",
+    printReportButton: "রিপোর্ট প্রিন্ট করুন",
+    printReportTitle: "পেআউট রিকনসিলিয়েশন রিপোর্ট",
+    printPeriodLabel: "পেআউট পিরিয়ড",
+    printPeriodPlaceholder: "যেমন 1–15 ডিসেম্বর 2026",
+    printGeneratedOn: (date) => `${date} তারিখে তৈরি`,
+    printOrderCount: (n) => `${n}টা অর্ডার`,
+    printNow: "প্রিন্ট করুন",
+    printClose: "বন্ধ করুন",
   },
 };

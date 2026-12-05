@@ -26,6 +26,7 @@ import { SAMPLE_ORDERS_CSV, SAMPLE_PAYOUT_CSV } from "./sample-data";
 import { SummaryCards } from "./summary-cards";
 import { ORDER_FIELD_LABELS, PAYOUT_LINE_FIELD_LABELS } from "./field-labels";
 import { buildReconciliation } from "./build-reconciliation";
+import { PrintableReport } from "./printable-report";
 import { useLocale } from "./use-locale";
 
 interface SlotState {
@@ -61,6 +62,7 @@ export function UploadWorkspace() {
   const [payouts, setPayouts] = useState<SlotState>({});
   const [ordersMapping, setOrdersMapping] = useState<OrderColumnMapping>({});
   const [payoutsMapping, setPayoutsMapping] = useState<PayoutLineColumnMapping>({});
+  const [printReportOpen, setPrintReportOpen] = useState(false);
 
   const t = STRINGS[locale];
 
@@ -136,7 +138,8 @@ export function UploadWorkspace() {
   }, [mappingsReady, orders.parsed, payouts.parsed, ordersMapping, payoutsMapping]);
 
   return (
-    <div className="flex min-w-0 flex-col gap-8">
+    <>
+    <div className={`flex min-w-0 flex-col gap-8 ${printReportOpen ? "print:hidden" : ""}`}>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex flex-col gap-4">
           <h1 className="text-4xl font-bold tracking-tight">{t.appTitle}</h1>
@@ -249,7 +252,16 @@ export function UploadWorkspace() {
       {built && (
         <div className="flex min-w-0 flex-col gap-4">
           <div className="flex flex-col gap-3">
-            <h2 className="text-lg font-semibold">{t.resultsHeading}</h2>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-lg font-semibold">{t.resultsHeading}</h2>
+              <button
+                type="button"
+                onClick={() => setPrintReportOpen(true)}
+                className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-800"
+              >
+                {t.printReportButton}
+              </button>
+            </div>
             <SummaryCards summary={built.reconciliation.summary} locale={locale} />
             {(built.orderErrors.length > 0 || built.payoutErrors.length > 0) && (
               <p className="text-sm text-amber-700 dark:text-amber-400">
@@ -266,5 +278,14 @@ export function UploadWorkspace() {
         </div>
       )}
     </div>
+    {printReportOpen && built && (
+      <PrintableReport
+        results={built.reconciliation.results}
+        summary={built.reconciliation.summary}
+        locale={locale}
+        onClose={() => setPrintReportOpen(false)}
+      />
+    )}
+    </>
   );
 }

@@ -36,7 +36,7 @@ Rules for every step:
 - [x] Download a sample dataset and a "try with sample data" button
 - [x] Remember column mappings per courier in the browser
 - [x] Bangla / English interface toggle
-- [ ] Printable report for a payout period
+- [x] Printable report for a payout period
 - [ ] Dark mode
 - [ ] Accessibility pass (keyboard, focus, contrast, screen-reader labels)
 - [ ] Handle 20,000+ rows smoothly (parse in a web worker)
