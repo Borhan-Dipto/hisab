@@ -13,3 +13,5 @@ export { ORDER_FIELD_SYNONYMS, PAYOUT_LINE_FIELD_SYNONYMS } from "./synonyms";
 export { normalizeStatus } from "./status";
 export { validateOrderRows, validatePayoutLineRows } from "./validate";
 export type { RowError, ValidatedRows } from "./validate";
+export { headerSignature, loadRememberedMapping, rememberMapping } from "./storage";
+export type { MappingKind, MappingStore } from "./storage";

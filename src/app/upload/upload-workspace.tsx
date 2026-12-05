@@ -6,13 +6,16 @@ import type { ParsedCsv } from "@/lib/csv";
 import {
   guessOrderMapping,
   guessPayoutLineMapping,
+  loadRememberedMapping,
   ORDER_FIELDS,
   PAYOUT_LINE_FIELDS,
+  rememberMapping,
   REQUIRED_ORDER_FIELDS,
   REQUIRED_PAYOUT_LINE_FIELDS,
   validateMapping,
 } from "@/lib/mapping";
-import type { OrderColumnMapping, PayoutLineColumnMapping } from "@/lib/mapping";
+import type { OrderColumnMapping, PayoutLineColumnMapping, OrderField, PayoutLineField } from "@/lib/mapping";
+import { browserMappingStore } from "./browser-mapping-store";
 import { downloadTextFile } from "./download-text-file";
 import { FileDropzone } from "./file-dropzone";
 import { MappingForm } from "./mapping-form";
@@ -56,12 +59,35 @@ export function UploadWorkspace() {
   const [ordersMapping, setOrdersMapping] = useState<OrderColumnMapping>({});
   const [payoutsMapping, setPayoutsMapping] = useState<PayoutLineColumnMapping>({});
 
+  /** A previously-corrected mapping for this exact set of headers, when the shop (or one of its
+   * couriers) has uploaded this file shape before — falls back to the guess otherwise. */
+  function ordersMappingFor(headers: readonly string[]): OrderColumnMapping {
+    return loadRememberedMapping<OrderField>(browserMappingStore(), "orders", headers) ?? guessOrderMapping(headers);
+  }
+
+  function payoutsMappingFor(headers: readonly string[]): PayoutLineColumnMapping {
+    return (
+      loadRememberedMapping<PayoutLineField>(browserMappingStore(), "payouts", headers) ??
+      guessPayoutLineMapping(headers)
+    );
+  }
+
+  function handleOrdersMappingChange(mapping: OrderColumnMapping) {
+    setOrdersMapping(mapping);
+    if (orders.parsed) rememberMapping(browserMappingStore(), "orders", orders.parsed.cleanHeaders, mapping);
+  }
+
+  function handlePayoutsMappingChange(mapping: PayoutLineColumnMapping) {
+    setPayoutsMapping(mapping);
+    if (payouts.parsed) rememberMapping(browserMappingStore(), "payouts", payouts.parsed.cleanHeaders, mapping);
+  }
+
   async function handleOrdersFile(file: File) {
     setOrders({ fileName: file.name });
     try {
       const parsed = await readCsvFile(file);
       setOrders({ fileName: file.name, parsed });
-      setOrdersMapping(guessOrderMapping(parsed.cleanHeaders));
+      setOrdersMapping(ordersMappingFor(parsed.cleanHeaders));
     } catch {
       setOrders({ fileName: file.name, readError: "Could not read this file. Try exporting it again." });
     }
@@ -72,7 +98,7 @@ export function UploadWorkspace() {
     try {
       const parsed = await readCsvFile(file);
       setPayouts({ fileName: file.name, parsed });
-      setPayoutsMapping(guessPayoutLineMapping(parsed.cleanHeaders));
+      setPayoutsMapping(payoutsMappingFor(parsed.cleanHeaders));
     } catch {
       setPayouts({ fileName: file.name, readError: "Could not read this file. Try exporting it again." });
     }
@@ -83,8 +109,8 @@ export function UploadWorkspace() {
     const parsedPayouts = parseCsv(SAMPLE_PAYOUT_CSV);
     setOrders({ fileName: "sample-orders.csv", parsed: parsedOrders });
     setPayouts({ fileName: "sample-payout.csv", parsed: parsedPayouts });
-    setOrdersMapping(guessOrderMapping(parsedOrders.cleanHeaders));
-    setPayoutsMapping(guessPayoutLineMapping(parsedPayouts.cleanHeaders));
+    setOrdersMapping(ordersMappingFor(parsedOrders.cleanHeaders));
+    setPayoutsMapping(payoutsMappingFor(parsedPayouts.cleanHeaders));
   }
 
   const ordersSummary = summarize(orders);
@@ -170,7 +196,7 @@ export function UploadWorkspace() {
               requiredFields={REQUIRED_ORDER_FIELDS}
               labels={ORDER_FIELD_LABELS}
               mapping={ordersMapping}
-              onChange={setOrdersMapping}
+              onChange={handleOrdersMappingChange}
             />
             <MappingForm
               title="Payout CSV columns"
@@ -179,7 +205,7 @@ export function UploadWorkspace() {
               requiredFields={REQUIRED_PAYOUT_LINE_FIELDS}
               labels={PAYOUT_LINE_FIELD_LABELS}
               mapping={payoutsMapping}
-              onChange={setPayoutsMapping}
+              onChange={handlePayoutsMappingChange}
             />
           </div>
         </div>
