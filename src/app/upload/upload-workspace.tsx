@@ -3,7 +3,18 @@
 import { useState } from "react";
 import { readCsvFile } from "@/lib/csv";
 import type { ParsedCsv } from "@/lib/csv";
+import {
+  guessOrderMapping,
+  guessPayoutLineMapping,
+  ORDER_FIELDS,
+  PAYOUT_LINE_FIELDS,
+  REQUIRED_ORDER_FIELDS,
+  REQUIRED_PAYOUT_LINE_FIELDS,
+} from "@/lib/mapping";
+import type { OrderColumnMapping, PayoutLineColumnMapping } from "@/lib/mapping";
 import { FileDropzone } from "./file-dropzone";
+import { MappingForm } from "./mapping-form";
+import { ORDER_FIELD_LABELS, PAYOUT_LINE_FIELD_LABELS } from "./field-labels";
 
 interface SlotState {
   fileName?: string;
@@ -29,20 +40,35 @@ function summarize(slot: SlotState): { status?: string; hasError: boolean } {
 /**
  * The reconciliation upload screen: lets the shop owner bring in their own order list and the
  * courier's payout report, one CSV each. Reads and parses both in the browser — nothing is sent
- * anywhere — and reports row counts or problems immediately so a bad export is caught before it
- * reaches the (not yet built) column-mapping step.
+ * anywhere — reports row counts or problems immediately, and once both files are in, guesses how
+ * each file's columns map to the fields the reconciliation engine needs, letting the owner fix
+ * anything the guess got wrong before going further.
  */
 export function UploadWorkspace() {
   const [orders, setOrders] = useState<SlotState>({});
   const [payouts, setPayouts] = useState<SlotState>({});
+  const [ordersMapping, setOrdersMapping] = useState<OrderColumnMapping>({});
+  const [payoutsMapping, setPayoutsMapping] = useState<PayoutLineColumnMapping>({});
 
-  async function handleFile(setSlot: (slot: SlotState) => void, file: File) {
-    setSlot({ fileName: file.name });
+  async function handleOrdersFile(file: File) {
+    setOrders({ fileName: file.name });
     try {
       const parsed = await readCsvFile(file);
-      setSlot({ fileName: file.name, parsed });
+      setOrders({ fileName: file.name, parsed });
+      setOrdersMapping(guessOrderMapping(parsed.cleanHeaders));
     } catch {
-      setSlot({ fileName: file.name, readError: "Could not read this file. Try exporting it again." });
+      setOrders({ fileName: file.name, readError: "Could not read this file. Try exporting it again." });
+    }
+  }
+
+  async function handlePayoutsFile(file: File) {
+    setPayouts({ fileName: file.name });
+    try {
+      const parsed = await readCsvFile(file);
+      setPayouts({ fileName: file.name, parsed });
+      setPayoutsMapping(guessPayoutLineMapping(parsed.cleanHeaders));
+    } catch {
+      setPayouts({ fileName: file.name, readError: "Could not read this file. Try exporting it again." });
     }
   }
 
@@ -52,7 +78,7 @@ export function UploadWorkspace() {
     !!orders.parsed && orders.parsed.rows.length > 0 && !!payouts.parsed && payouts.parsed.rows.length > 0;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <div className="grid gap-4 sm:grid-cols-2">
         <FileDropzone
           label="Orders CSV"
@@ -60,7 +86,7 @@ export function UploadWorkspace() {
           fileName={orders.fileName}
           status={ordersSummary.status}
           hasError={ordersSummary.hasError}
-          onFile={(file) => handleFile(setOrders, file)}
+          onFile={handleOrdersFile}
         />
         <FileDropzone
           label="Payout CSV"
@@ -68,14 +94,37 @@ export function UploadWorkspace() {
           fileName={payouts.fileName}
           status={payoutsSummary.status}
           hasError={payoutsSummary.hasError}
-          onFile={(file) => handleFile(setPayouts, file)}
+          onFile={handlePayoutsFile}
         />
       </div>
 
       {bothReady && (
-        <p className="text-sm text-neutral-600 dark:text-neutral-300">
-          Both files are in. Matching columns to the right fields is next — that screen is coming soon.
-        </p>
+        <div className="flex flex-col gap-4">
+          <p className="text-sm text-neutral-600 dark:text-neutral-300">
+            We&apos;ve guessed which column is which below — check them and fix anything that&apos;s wrong before
+            continuing.
+          </p>
+          <div className="grid gap-6 sm:grid-cols-2">
+            <MappingForm
+              title="Orders CSV columns"
+              headers={orders.parsed!.cleanHeaders}
+              fields={ORDER_FIELDS}
+              requiredFields={REQUIRED_ORDER_FIELDS}
+              labels={ORDER_FIELD_LABELS}
+              mapping={ordersMapping}
+              onChange={setOrdersMapping}
+            />
+            <MappingForm
+              title="Payout CSV columns"
+              headers={payouts.parsed!.cleanHeaders}
+              fields={PAYOUT_LINE_FIELDS}
+              requiredFields={REQUIRED_PAYOUT_LINE_FIELDS}
+              labels={PAYOUT_LINE_FIELD_LABELS}
+              mapping={payoutsMapping}
+              onChange={setPayoutsMapping}
+            />
+          </div>
+        </div>
       )}
     </div>
   );
