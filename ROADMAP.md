@@ -27,7 +27,7 @@ Rules for every step:
 - [x] Return-charge checks for returned parcels
 
 ## Phase 2 — The app
-- [ ] Upload screen: drop orders CSV and payout CSV
+- [x] Upload screen: drop orders CSV and payout CSV
 - [ ] Column mapping screen with guessed mappings the user can correct
 - [ ] Results table with status filters and search
 - [ ] Summary cards: billed, collected, fees, paid, still owed
