@@ -3,20 +3,9 @@
 import { Fragment, useId, useMemo, useState } from "react";
 import type { OrderResult, ResultStatus } from "@/lib/reconcile";
 import { describeResult } from "./describe-result";
+import { buildResultsCsv } from "./export-csv";
 import { formatTaka } from "./format-taka";
-
-const STATUS_LABELS: Record<ResultStatus, string> = {
-  paid: "Paid",
-  short_paid: "Short paid",
-  over_paid: "Over paid",
-  unpaid: "Unpaid",
-  returned: "Returned",
-  pending: "Pending",
-  partial: "Partial",
-};
-
-/** Statuses worth a shop owner's attention first, roughly in order of urgency. */
-const STATUS_ORDER: ResultStatus[] = ["unpaid", "short_paid", "partial", "pending", "over_paid", "returned", "paid"];
+import { STATUS_LABELS, STATUS_ORDER } from "./status-labels";
 
 const STATUS_BADGE_STYLES: Record<ResultStatus, string> = {
   unpaid: "bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300",
@@ -67,6 +56,23 @@ export function ResultsTable({ results }: ResultsTableProps) {
     [results, statusFilter, search],
   );
 
+  function handleExport() {
+    // Prepend a UTF-8 BOM so spreadsheet software (Excel in particular) renders Bangla
+    // customer names correctly instead of guessing the wrong encoding.
+    const csv = "﻿" + buildResultsCsv(filtered);
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const today = new Date().toISOString().slice(0, 10);
+    const suffix = statusFilter === "all" ? "all" : statusFilter;
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `hisab-results-${suffix}-${today}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }
+
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -103,9 +109,19 @@ export function ResultsTable({ results }: ResultsTableProps) {
         </div>
       </div>
 
-      <p className="text-sm text-neutral-500 dark:text-neutral-400" aria-live="polite">
-        Showing {filtered.length} of {results.length} order{results.length === 1 ? "" : "s"}
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm text-neutral-500 dark:text-neutral-400" aria-live="polite">
+          Showing {filtered.length} of {results.length} order{results.length === 1 ? "" : "s"}
+        </p>
+        <button
+          type="button"
+          onClick={handleExport}
+          disabled={filtered.length === 0}
+          className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-neutral-700 dark:hover:bg-neutral-800"
+        >
+          Export {filtered.length === results.length ? "CSV" : `${filtered.length} rows`}
+        </button>
+      </div>
 
       <div className="overflow-x-auto rounded-xl border border-neutral-200 dark:border-neutral-800">
         <table className="w-full min-w-[640px] text-left text-sm">
