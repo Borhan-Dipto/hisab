@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { parseCsv, readCsvFile } from "@/lib/csv";
 import type { ParsedCsv } from "@/lib/csv";
 import {
@@ -26,6 +26,7 @@ import { SAMPLE_ORDERS_CSV, SAMPLE_PAYOUT_CSV } from "./sample-data";
 import { SummaryCards } from "./summary-cards";
 import { ORDER_FIELD_LABELS, PAYOUT_LINE_FIELD_LABELS } from "./field-labels";
 import { buildReconciliation } from "./build-reconciliation";
+import { FOCUS_RING } from "./focus-ring";
 import { PrintableReport } from "./printable-report";
 import { useLocale } from "./use-locale";
 import { useTheme } from "./use-theme";
@@ -51,7 +52,7 @@ function summarize(slot: SlotState, t: (typeof STRINGS)[Locale]): { status?: str
 
 /** Shared styling for a pill option inside one of the header's toggle groups (language, theme). */
 function pillButtonClass(active: boolean): string {
-  return `rounded px-2 py-1 text-sm font-medium ${
+  return `rounded px-2 py-1 text-sm font-medium ${FOCUS_RING} ${
     active
       ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900"
       : "text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800"
@@ -75,6 +76,7 @@ export function UploadWorkspace() {
   const [ordersMapping, setOrdersMapping] = useState<OrderColumnMapping>({});
   const [payoutsMapping, setPayoutsMapping] = useState<PayoutLineColumnMapping>({});
   const [printReportOpen, setPrintReportOpen] = useState(false);
+  const printReportTriggerRef = useRef<HTMLButtonElement>(null);
 
   const t = STRINGS[locale];
 
@@ -160,7 +162,16 @@ export function UploadWorkspace() {
 
   return (
     <>
-    <div className={`flex min-w-0 flex-col gap-8 ${printReportOpen ? "print:hidden" : ""}`}>
+    {/* `inert` while the print report is open removes this whole section from the tab order and
+        from screen readers — without it, a keyboard or screen-reader user could still reach the
+        dropzones/buttons underneath the report overlay even though they're visually hidden. */}
+    <div inert={printReportOpen} className={`flex min-w-0 flex-col gap-8 ${printReportOpen ? "print:hidden" : ""}`}>
+      <a
+        href="#main-content"
+        className={`sr-only rounded-md bg-neutral-900 px-3 py-2 text-sm font-medium text-white focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 dark:bg-white dark:text-neutral-900 ${FOCUS_RING}`}
+      >
+        {t.skipToContent}
+      </a>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex flex-col gap-4">
           <h1 className="text-4xl font-bold tracking-tight">{t.appTitle}</h1>
@@ -195,27 +206,30 @@ export function UploadWorkspace() {
         </div>
       </div>
 
-      <div className="flex flex-col gap-2 rounded-xl border border-dashed border-neutral-300 p-4 text-sm dark:border-neutral-700">
+      <div
+        id="main-content"
+        className="flex flex-col gap-2 rounded-xl border border-dashed border-neutral-300 p-4 text-sm dark:border-neutral-700"
+      >
         <p className="text-neutral-600 dark:text-neutral-300">{t.sampleBannerIntro}</p>
         <div className="flex flex-wrap gap-3">
           <button
             type="button"
             onClick={loadSampleData}
-            className="rounded-md bg-neutral-900 px-3 py-1.5 font-medium text-white hover:bg-neutral-700 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200"
+            className={`rounded-md bg-neutral-900 px-3 py-1.5 font-medium text-white hover:bg-neutral-700 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200 ${FOCUS_RING}`}
           >
             {t.trySampleButton}
           </button>
           <button
             type="button"
             onClick={() => downloadTextFile(SAMPLE_ORDERS_CSV, "hisab-sample-orders.csv")}
-            className="rounded-md border border-neutral-300 px-3 py-1.5 font-medium hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-800"
+            className={`rounded-md border border-neutral-300 px-3 py-1.5 font-medium hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-800 ${FOCUS_RING}`}
           >
             {t.downloadSampleOrders}
           </button>
           <button
             type="button"
             onClick={() => downloadTextFile(SAMPLE_PAYOUT_CSV, "hisab-sample-payout.csv")}
-            className="rounded-md border border-neutral-300 px-3 py-1.5 font-medium hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-800"
+            className={`rounded-md border border-neutral-300 px-3 py-1.5 font-medium hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-800 ${FOCUS_RING}`}
           >
             {t.downloadSamplePayout}
           </button>
@@ -278,8 +292,9 @@ export function UploadWorkspace() {
               <h2 className="text-lg font-semibold">{t.resultsHeading}</h2>
               <button
                 type="button"
+                ref={printReportTriggerRef}
                 onClick={() => setPrintReportOpen(true)}
-                className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-800"
+                className={`rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-800 ${FOCUS_RING}`}
               >
                 {t.printReportButton}
               </button>
@@ -305,7 +320,10 @@ export function UploadWorkspace() {
         results={built.reconciliation.results}
         summary={built.reconciliation.summary}
         locale={locale}
-        onClose={() => setPrintReportOpen(false)}
+        onClose={() => {
+          setPrintReportOpen(false);
+          printReportTriggerRef.current?.focus();
+        }}
       />
     )}
     </>

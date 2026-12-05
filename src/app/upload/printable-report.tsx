@@ -1,7 +1,8 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { OrderResult, Summary } from "@/lib/reconcile";
+import { FOCUS_RING } from "./focus-ring";
 import { formatTaka } from "./format-taka";
 import { STRINGS } from "./i18n";
 import type { Locale } from "./i18n";
@@ -32,36 +33,60 @@ export function PrintableReport({ results, summary, locale, onClose }: Printable
   const statusLabels = STATUS_LABELS_BY_LOCALE[locale];
   const period = inferPayoutPeriod(results);
   const periodInputId = useId();
+  const titleId = useId();
+  const periodInputRef = useRef<HTMLInputElement>(null);
   const [periodLabel, setPeriodLabel] = useState(period ? formatPayoutPeriod(period) : "");
   const generatedOn = new Date().toISOString().slice(0, 10);
 
+  // This is the only focusable content once the rest of the app is made `inert` behind it (see
+  // upload-workspace.tsx), so move keyboard focus here on open — otherwise it would stay wherever
+  // it was (the "Print report" button, now inert) and a screen-reader/keyboard user would have no
+  // way back into the page. `onClose` itself already returns focus to that button.
+  useEffect(() => {
+    periodInputRef.current?.focus();
+  }, []);
+
+  useEffect(() => {
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") onClose();
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [onClose]);
+
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-white text-neutral-900 print:static print:overflow-visible">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={titleId}
+      className="fixed inset-0 z-50 overflow-y-auto bg-white text-neutral-900 print:static print:overflow-visible"
+    >
       <div className="mx-auto flex max-w-3xl min-w-0 flex-col gap-6 p-6 print:max-w-none print:p-0">
         <div className="flex flex-wrap items-end justify-between gap-3 border-b border-neutral-200 pb-4 print:hidden">
           <label htmlFor={periodInputId} className="flex flex-col gap-1 text-sm font-medium">
             {t.printPeriodLabel}
             <input
               id={periodInputId}
+              ref={periodInputRef}
               type="text"
               value={periodLabel}
               onChange={(e) => setPeriodLabel(e.target.value)}
               placeholder={t.printPeriodPlaceholder}
-              className="w-64 rounded-md border border-neutral-300 bg-white px-2 py-1.5 text-sm"
+              className={`w-64 rounded-md border border-neutral-300 bg-white px-2 py-1.5 text-sm ${FOCUS_RING}`}
             />
           </label>
           <div className="flex gap-2">
             <button
               type="button"
               onClick={() => window.print()}
-              className="rounded-md bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-neutral-700"
+              className={`rounded-md bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-neutral-700 ${FOCUS_RING}`}
             >
               {t.printNow}
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium hover:bg-neutral-100"
+              className={`rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium hover:bg-neutral-100 ${FOCUS_RING}`}
             >
               {t.printClose}
             </button>
@@ -69,7 +94,9 @@ export function PrintableReport({ results, summary, locale, onClose }: Printable
         </div>
 
         <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-bold">{t.printReportTitle}</h1>
+          <h1 id={titleId} className="text-2xl font-bold">
+            {t.printReportTitle}
+          </h1>
           {periodLabel && <p className="text-lg text-neutral-700">{periodLabel}</p>}
           <p className="text-sm text-neutral-500">
             {t.printGeneratedOn(generatedOn)} · {t.printOrderCount(results.length)}

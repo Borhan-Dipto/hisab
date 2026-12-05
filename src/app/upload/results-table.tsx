@@ -5,6 +5,7 @@ import type { OrderResult, ResultStatus } from "@/lib/reconcile";
 import { describeResult } from "./describe-result";
 import { downloadTextFile } from "./download-text-file";
 import { buildResultsCsv } from "./export-csv";
+import { FOCUS_RING } from "./focus-ring";
 import { formatTaka } from "./format-taka";
 import { STRINGS } from "./i18n";
 import type { Locale } from "./i18n";
@@ -82,7 +83,7 @@ export function ResultsTable({ results, locale }: ResultsTableProps) {
             id="result-status-filter"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as ResultStatus | "all")}
-            className="rounded-md border border-neutral-300 bg-white px-2 py-1.5 text-sm dark:border-neutral-700 dark:bg-neutral-900"
+            className={`rounded-md border border-neutral-300 bg-white px-2 py-1.5 text-sm dark:border-neutral-700 dark:bg-neutral-900 ${FOCUS_RING}`}
           >
             <option value="all">{t.allStatusesOption(results.length)}</option>
             {STATUS_ORDER.filter((status) => counts[status]).map((status) => (
@@ -102,7 +103,7 @@ export function ResultsTable({ results, locale }: ResultsTableProps) {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t.searchPlaceholder}
-            className="rounded-md border border-neutral-300 bg-white px-2 py-1.5 text-sm dark:border-neutral-700 dark:bg-neutral-900 sm:w-64"
+            className={`rounded-md border border-neutral-300 bg-white px-2 py-1.5 text-sm dark:border-neutral-700 dark:bg-neutral-900 sm:w-64 ${FOCUS_RING}`}
           />
         </div>
       </div>
@@ -115,7 +116,7 @@ export function ResultsTable({ results, locale }: ResultsTableProps) {
           type="button"
           onClick={handleExport}
           disabled={filtered.length === 0}
-          className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-neutral-700 dark:hover:bg-neutral-800"
+          className={`rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-neutral-700 dark:hover:bg-neutral-800 ${FOCUS_RING}`}
         >
           {filtered.length === results.length ? t.exportAll : t.exportRows(filtered.length)}
         </button>
@@ -189,7 +190,7 @@ export function ResultsTable({ results, locale }: ResultsTableProps) {
                         aria-expanded={isExpanded}
                         aria-controls={detailId}
                         onClick={() => setExpandedKey(isExpanded ? null : key)}
-                        className="rounded-md px-2 py-1 text-neutral-500 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
+                        className={`rounded-md px-2 py-1 text-neutral-500 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800 ${FOCUS_RING}`}
                       >
                         <span aria-hidden="true">{isExpanded ? "▾" : "▸"}</span>
                         <span className="sr-only">

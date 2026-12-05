@@ -55,7 +55,7 @@ export function FileDropzone({ label, hint, onFile, fileName, status, hasError, 
           setIsDraggingOver(false);
           handleFiles(e.dataTransfer.files);
         }}
-        className={`flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed px-6 py-8 text-center transition-colors focus-within:ring-2 focus-within:ring-offset-2 ${
+        className={`flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed px-6 py-8 text-center transition-colors focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-blue-600 dark:focus-within:ring-blue-400 ${
           isDraggingOver
             ? "border-blue-500 bg-blue-50 dark:bg-blue-950/40"
             : hasError

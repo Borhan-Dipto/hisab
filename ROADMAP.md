@@ -38,7 +38,7 @@ Rules for every step:
 - [x] Bangla / English interface toggle
 - [x] Printable report for a payout period
 - [x] Dark mode
-- [ ] Accessibility pass (keyboard, focus, contrast, screen-reader labels)
+- [x] Accessibility pass (keyboard, focus, contrast, screen-reader labels)
 - [ ] Handle 20,000+ rows smoothly (parse in a web worker)
 
 ## Phase 3 — Courier presets

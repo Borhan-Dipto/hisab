@@ -3,6 +3,7 @@
 import { useId } from "react";
 import { validateMapping } from "@/lib/mapping";
 import type { ColumnMapping } from "@/lib/mapping";
+import { FOCUS_RING } from "./focus-ring";
 import { STRINGS } from "./i18n";
 import type { Locale } from "./i18n";
 
@@ -81,7 +82,7 @@ export function MappingForm<Field extends string>({
                 value={mapping[field] ?? ""}
                 onChange={(e) => setField(field, e.target.value)}
                 aria-invalid={problem ? true : undefined}
-                className={`w-full rounded-md border bg-white px-2 py-1.5 text-sm dark:bg-neutral-900 ${
+                className={`w-full rounded-md border bg-white px-2 py-1.5 text-sm dark:bg-neutral-900 ${FOCUS_RING} ${
                   problem ? "border-red-400" : "border-neutral-300 dark:border-neutral-700"
                 }`}
               >

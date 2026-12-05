@@ -77,6 +77,7 @@ export interface UiStrings {
   themeLight: string;
   themeDark: string;
   themeSystem: string;
+  skipToContent: string;
 }
 
 export const STRINGS: Record<Locale, UiStrings> = {
@@ -145,6 +146,7 @@ export const STRINGS: Record<Locale, UiStrings> = {
     themeLight: "Light",
     themeDark: "Dark",
     themeSystem: "System",
+    skipToContent: "Skip to upload",
   },
   bn: {
     appTitle: "হিসাব",
@@ -208,5 +210,6 @@ export const STRINGS: Record<Locale, UiStrings> = {
     themeLight: "লাইট",
     themeDark: "ডার্ক",
     themeSystem: "সিস্টেম",
+    skipToContent: "আপলোডে যান",
   },
 };
