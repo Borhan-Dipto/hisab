@@ -30,7 +30,7 @@ Rules for every step:
 - [x] Upload screen: drop orders CSV and payout CSV
 - [x] Column mapping screen with guessed mappings the user can correct
 - [x] Results table with status filters and search
-- [ ] Summary cards: billed, collected, fees, paid, still owed
+- [x] Summary cards: billed, collected, fees, paid, still owed
 - [ ] Order detail drawer explaining each number
 - [ ] Export results to CSV
 - [ ] Download a sample dataset and a "try with sample data" button

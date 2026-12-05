@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { OrderResult, ResultStatus } from "@/lib/reconcile";
+import { formatTaka } from "./format-taka";
 
 const STATUS_LABELS: Record<ResultStatus, string> = {
   paid: "Paid",
@@ -25,12 +26,6 @@ const STATUS_BADGE_STYLES: Record<ResultStatus, string> = {
   returned: "bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300",
   paid: "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300",
 };
-
-function formatTaka(amount: number): string {
-  const rounded = Math.round(amount * 100) / 100;
-  const abs = Math.abs(rounded).toLocaleString("en-US", { maximumFractionDigits: 2 });
-  return rounded < 0 ? `−৳${abs}` : `৳${abs}`;
-}
 
 function matchesSearch(result: OrderResult, query: string): boolean {
   if (!query) return true;

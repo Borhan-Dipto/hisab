@@ -16,6 +16,7 @@ import type { OrderColumnMapping, PayoutLineColumnMapping } from "@/lib/mapping"
 import { FileDropzone } from "./file-dropzone";
 import { MappingForm } from "./mapping-form";
 import { ResultsTable } from "./results-table";
+import { SummaryCards } from "./summary-cards";
 import { ORDER_FIELD_LABELS, PAYOUT_LINE_FIELD_LABELS } from "./field-labels";
 import { buildReconciliation } from "./build-reconciliation";
 
@@ -145,12 +146,9 @@ export function UploadWorkspace() {
 
       {built && (
         <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-3">
             <h2 className="text-lg font-semibold">Results</h2>
-            <p className="text-sm text-neutral-600 dark:text-neutral-300">
-              You are still owed ৳{built.reconciliation.summary.outstanding.toLocaleString("en-US")} across{" "}
-              {built.reconciliation.summary.orders} order{built.reconciliation.summary.orders === 1 ? "" : "s"}.
-            </p>
+            <SummaryCards summary={built.reconciliation.summary} />
             {(built.orderErrors.length > 0 || built.payoutErrors.length > 0) && (
               <p className="text-sm text-amber-700 dark:text-amber-400">
                 {built.orderErrors.length + built.payoutErrors.length} row
