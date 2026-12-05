@@ -23,7 +23,7 @@ Rules for every step:
 - [x] Duplicate detection: same order id twice in orders, or paid twice in payouts
 - [x] Overdue detection: delivered but unpaid for more than N days
 - [x] Courier rate card model (delivery charge by zone and weight, COD % charge)
-- [ ] Overcharge detection against the rate card
+- [x] Overcharge detection against the rate card
 - [ ] Return-charge checks for returned parcels
 
 ## Phase 2 — The app
