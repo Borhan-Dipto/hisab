@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+/* Switches `dark:` from following the OS's `prefers-color-scheme` automatically to only applying
+ * when a `dark` class is present on an ancestor (`<html>`, set by `use-theme.ts` / the inline
+ * script below) — lets the Light/Dark/System toggle actually override the OS preference instead
+ * of every `dark:` class silently ignoring the user's explicit choice. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --background: #ffffff;
   --foreground: #171717;
@@ -12,11 +18,13 @@
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Driven by the `dark` class (see the `@custom-variant` above), not `prefers-color-scheme`
+ * directly, so the body's own background/foreground track the resolved Light/Dark/System choice
+ * exactly like every `dark:` utility class does — picking "Light" with a dark OS theme, or vice
+ * versa, shouldn't leave the base page color out of step with the rest of the UI. */
+.dark {
+  --background: #0a0a0a;
+  --foreground: #ededed;
 }
 
 body {

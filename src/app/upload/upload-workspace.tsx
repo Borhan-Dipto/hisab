@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { parseCsv, readCsvFile } from "@/lib/csv";
 import type { ParsedCsv } from "@/lib/csv";
 import {
@@ -28,6 +28,8 @@ import { ORDER_FIELD_LABELS, PAYOUT_LINE_FIELD_LABELS } from "./field-labels";
 import { buildReconciliation } from "./build-reconciliation";
 import { PrintableReport } from "./printable-report";
 import { useLocale } from "./use-locale";
+import { useTheme } from "./use-theme";
+import type { Theme } from "./theme-store";
 
 interface SlotState {
   fileName?: string;
@@ -47,6 +49,15 @@ function summarize(slot: SlotState, t: (typeof STRINGS)[Locale]): { status?: str
   return { status: t.rowsRead(rows.length), hasError: false };
 }
 
+/** Shared styling for a pill option inside one of the header's toggle groups (language, theme). */
+function pillButtonClass(active: boolean): string {
+  return `rounded px-2 py-1 text-sm font-medium ${
+    active
+      ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900"
+      : "text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800"
+  }`;
+}
+
 /**
  * The reconciliation upload screen: lets the shop owner bring in their own order list and the
  * courier's payout report, one CSV each. Reads and parses both in the browser — nothing is sent
@@ -58,6 +69,7 @@ function summarize(slot: SlotState, t: (typeof STRINGS)[Locale]): { status?: str
  */
 export function UploadWorkspace() {
   const [locale, setLocale] = useLocale();
+  const { theme, setTheme, resolvedTheme } = useTheme();
   const [orders, setOrders] = useState<SlotState>({});
   const [payouts, setPayouts] = useState<SlotState>({});
   const [ordersMapping, setOrdersMapping] = useState<OrderColumnMapping>({});
@@ -65,6 +77,15 @@ export function UploadWorkspace() {
   const [printReportOpen, setPrintReportOpen] = useState(false);
 
   const t = STRINGS[locale];
+
+  // Keeps `<html>`'s `dark` class (which every `dark:` utility class and the page's base colors
+  // key off, via globals.css's `@custom-variant`) in sync with the resolved theme — the layout's
+  // inline script only gets the very first paint right; after hydration, this is what reacts to
+  // the toggle or a live system-preference change. A plain DOM mutation, not a `setState` call,
+  // so it isn't the effect shape the `react-hooks/set-state-in-effect` rule flags.
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", resolvedTheme === "dark");
+  }, [resolvedTheme]);
 
   /** A previously-corrected mapping for this exact set of headers, when the shop (or one of its
    * couriers) has uploaded this file shape before — falls back to the guess otherwise. */
@@ -145,31 +166,32 @@ export function UploadWorkspace() {
           <h1 className="text-4xl font-bold tracking-tight">{t.appTitle}</h1>
           <p className="text-lg leading-relaxed text-neutral-600 dark:text-neutral-300">{t.appIntro}</p>
         </div>
-        <div role="group" aria-label="Language / ভাষা" className="flex shrink-0 gap-1 rounded-md border border-neutral-300 p-0.5 dark:border-neutral-700">
-          <button
-            type="button"
-            onClick={() => setLocale("en")}
-            aria-pressed={locale === "en"}
-            className={`rounded px-2 py-1 text-sm font-medium ${
-              locale === "en"
-                ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900"
-                : "text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800"
-            }`}
+        <div className="flex flex-wrap items-start justify-end gap-2">
+          <div role="group" aria-label="Language / ভাষা" className="flex shrink-0 gap-1 rounded-md border border-neutral-300 p-0.5 dark:border-neutral-700">
+            <button type="button" onClick={() => setLocale("en")} aria-pressed={locale === "en"} className={pillButtonClass(locale === "en")}>
+              English
+            </button>
+            <button type="button" onClick={() => setLocale("bn")} aria-pressed={locale === "bn"} className={pillButtonClass(locale === "bn")}>
+              বাংলা
+            </button>
+          </div>
+          <div
+            role="group"
+            aria-label={t.themeToggleGroupLabel}
+            className="flex shrink-0 gap-1 rounded-md border border-neutral-300 p-0.5 dark:border-neutral-700"
           >
-            English
-          </button>
-          <button
-            type="button"
-            onClick={() => setLocale("bn")}
-            aria-pressed={locale === "bn"}
-            className={`rounded px-2 py-1 text-sm font-medium ${
-              locale === "bn"
-                ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900"
-                : "text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800"
-            }`}
-          >
-            বাংলা
-          </button>
+            {(["light", "dark", "system"] as const satisfies readonly Theme[]).map((option) => (
+              <button
+                key={option}
+                type="button"
+                onClick={() => setTheme(option)}
+                aria-pressed={theme === option}
+                className={pillButtonClass(theme === option)}
+              >
+                {option === "light" ? t.themeLight : option === "dark" ? t.themeDark : t.themeSystem}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 

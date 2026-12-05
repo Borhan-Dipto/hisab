@@ -73,6 +73,10 @@ export interface UiStrings {
   printOrderCount: (n: number) => string;
   printNow: string;
   printClose: string;
+  themeToggleGroupLabel: string;
+  themeLight: string;
+  themeDark: string;
+  themeSystem: string;
 }
 
 export const STRINGS: Record<Locale, UiStrings> = {
@@ -137,6 +141,10 @@ export const STRINGS: Record<Locale, UiStrings> = {
     printOrderCount: (n) => `${n} order${n === 1 ? "" : "s"}`,
     printNow: "Print",
     printClose: "Close",
+    themeToggleGroupLabel: "Theme",
+    themeLight: "Light",
+    themeDark: "Dark",
+    themeSystem: "System",
   },
   bn: {
     appTitle: "হিসাব",
@@ -196,5 +204,9 @@ export const STRINGS: Record<Locale, UiStrings> = {
     printOrderCount: (n) => `${n}টা অর্ডার`,
     printNow: "প্রিন্ট করুন",
     printClose: "বন্ধ করুন",
+    themeToggleGroupLabel: "থিম",
+    themeLight: "লাইট",
+    themeDark: "ডার্ক",
+    themeSystem: "সিস্টেম",
   },
 };
