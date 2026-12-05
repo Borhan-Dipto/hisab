@@ -22,7 +22,7 @@ Rules for every step:
 - [x] Row-level validation with readable errors (bad amount, bad phone, missing id)
 - [x] Duplicate detection: same order id twice in orders, or paid twice in payouts
 - [x] Overdue detection: delivered but unpaid for more than N days
-- [ ] Courier rate card model (delivery charge by zone and weight, COD % charge)
+- [x] Courier rate card model (delivery charge by zone and weight, COD % charge)
 - [ ] Overcharge detection against the rate card
 - [ ] Return-charge checks for returned parcels
 

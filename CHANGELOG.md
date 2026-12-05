@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-05
+- Courier rate card model (`src/lib/ratecard`): a reusable model of how a courier charges for delivery — a base charge for the first slice of weight (e.g. the first 1kg) plus a per-kg charge for the rest, rounded up to the next whole kg, kept separately per zone (e.g. inside vs. outside Dhaka) — and a COD collection charge as a percentage of the amount collected, with an optional floor. `expectedCharges()` works out what a parcel should have cost in total for a given zone, weight and COD amount, returning nothing when the card has no rates for that zone rather than guessing. This is groundwork for the next two roadmap items (overcharge and return-charge detection); no specific courier's real numbers are wired in yet — that's Phase 3, and those presets stay flagged **unverified** until checked against a real export. 13 new unit tests.
 - Overdue detection (`src/lib/overdue`): flags reconciliation results that are still owed money and have been sitting that way too long — a result with nothing paid out (`unpaid`) or less than expected (`short_paid`), where more than a configurable number of days (default 7) have passed since the order's own date. Sorts the most overdue first, so a shop owner can see what to chase first. A result with no usable order date, or a date in the future, is left out rather than guessed at. 15 new unit tests.
 
 ## 2026-12-04
