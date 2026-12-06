@@ -8,8 +8,13 @@ import { ORDER_FIELD_SYNONYMS, PAYOUT_LINE_FIELD_SYNONYMS } from "./synonyms";
  * stray punctuation into spaces, and collapses whitespace. Not the same as
  * `cleanHeader` in `src/lib/csv` — that keeps a header's real casing and
  * punctuation for display, this only reshapes it enough to compare.
+ *
+ * Exported so `src/lib/presets` can match a courier preset's known header
+ * text against a file's real headers the same forgiving way a synonym is
+ * matched here — one normalisation rule for "is this basically the same
+ * header text", not two that could quietly drift apart.
  */
-function normalizeForMatch(header: string): string {
+export function normalizeForMatch(header: string): string {
   return header
     .toLowerCase()
     .replace(/[_-]+/g, " ")

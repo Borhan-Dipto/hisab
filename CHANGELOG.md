@@ -1,5 +1,29 @@
 # Changelog
 
+## 2026-12-06
+- Steadfast payout report preset (**unverified**): when a payout CSV's columns match Steadfast's
+  known header text — "Invoice", "Consignment ID", "Recipient Phone", "Status", "COD Amount",
+  "Delivery Charge", "COD Charge", "Payable" — hisab now recognises it as a Steadfast export and
+  fills in the whole column mapping automatically, instead of relying on the generic guesser, with
+  a banner saying it's unverified and to double-check the mapping against a real export. New
+  `src/lib/presets` holds the preset data and the matching logic: a preset only "detects" when all
+  three fields the engine actually requires (status, collected amount, paid amount) are found *and*
+  at least five of its eight known fields match, exactly (not a loose substring match like the
+  generic guesser's fallback pass) — a deliberately higher bar than guessing, so a coincidental
+  overlap with some other courier's file can't masquerade as "this is Steadfast". A previously
+  corrected mapping for this exact file shape (see "remember column mappings" below) still takes
+  priority over a preset, and a file that doesn't match any preset falls back to the existing
+  guesser exactly as before. Four of the eight header guesses (Invoice, Consignment ID, Recipient
+  Phone, Status) come from Steadfast's own published order API field names; the remaining four
+  (the two charge columns and "Payable") are common courier-report wording, not anything
+  Steadfast-specific confirmed yet — flagged unverified in both the code and the on-screen banner
+  until checked against a real export, per `ROADMAP.md`'s rule for this phase. 10 new unit tests.
+  Checked with a real headless-browser run: uploading a Steadfast-shaped payout CSV showed the
+  detection banner and auto-filled all eight mapped columns correctly; uploading a differently-worded
+  courier file showed no banner and fell back to the normal guess/manual-mapping flow as before; no
+  console errors; re-confirmed no horizontal scroll at 375px. Lint/typecheck/test (231/231)/build
+  passed.
+
 ## 2026-12-05
 - Handle large files smoothly: parsing an uploaded CSV (the order list or the courier's payout
   report) now runs in a Web Worker instead of on the main thread, so a big export no longer

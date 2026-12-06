@@ -15,6 +15,8 @@ import {
   validateMapping,
 } from "@/lib/mapping";
 import type { OrderColumnMapping, PayoutLineColumnMapping, OrderField, PayoutLineField } from "@/lib/mapping";
+import { detectPreset } from "@/lib/presets";
+import type { CourierPreset } from "@/lib/presets";
 import { browserStorage } from "./browser-storage";
 import { downloadTextFile } from "./download-text-file";
 import { FileDropzone } from "./file-dropzone";
@@ -75,6 +77,10 @@ export function UploadWorkspace() {
   const [payouts, setPayouts] = useState<SlotState>({});
   const [ordersMapping, setOrdersMapping] = useState<OrderColumnMapping>({});
   const [payoutsMapping, setPayoutsMapping] = useState<PayoutLineColumnMapping>({});
+  /** The courier preset that matched the payout file's headers, if any — see `src/lib/presets`.
+   * Purely informational (which banner to show); the mapping it produced already lives in
+   * `payoutsMapping` above and is just as editable as a guessed one. */
+  const [payoutsPreset, setPayoutsPreset] = useState<CourierPreset | undefined>(undefined);
   const [printReportOpen, setPrintReportOpen] = useState(false);
   const printReportTriggerRef = useRef<HTMLButtonElement>(null);
 
@@ -95,10 +101,18 @@ export function UploadWorkspace() {
     return loadRememberedMapping<OrderField>(browserStorage(), "orders", headers) ?? guessOrderMapping(headers);
   }
 
-  function payoutsMappingFor(headers: readonly string[]): PayoutLineColumnMapping {
-    return (
-      loadRememberedMapping<PayoutLineField>(browserStorage(), "payouts", headers) ?? guessPayoutLineMapping(headers)
-    );
+  /** Same idea as `ordersMappingFor`, but a payout file also gets a shot at a known courier
+   * preset (see `src/lib/presets`) before falling back to the generic guesser — a remembered,
+   * previously-corrected mapping still wins over both, since that reflects an actual human
+   * decision about this exact file shape. */
+  function payoutsMappingFor(headers: readonly string[]): { mapping: PayoutLineColumnMapping; preset?: CourierPreset } {
+    const remembered = loadRememberedMapping<PayoutLineField>(browserStorage(), "payouts", headers);
+    if (remembered) return { mapping: remembered };
+
+    const detected = detectPreset(headers);
+    if (detected) return { mapping: detected.mapping, preset: detected.preset };
+
+    return { mapping: guessPayoutLineMapping(headers) };
   }
 
   function handleOrdersMappingChange(mapping: OrderColumnMapping) {
@@ -127,9 +141,12 @@ export function UploadWorkspace() {
     try {
       const parsed = await readCsvFile(file);
       setPayouts({ fileName: file.name, parsed });
-      setPayoutsMapping(payoutsMappingFor(parsed.cleanHeaders));
+      const { mapping, preset } = payoutsMappingFor(parsed.cleanHeaders);
+      setPayoutsMapping(mapping);
+      setPayoutsPreset(preset);
     } catch {
       setPayouts({ fileName: file.name, readError: t.fileReadError });
+      setPayoutsPreset(undefined);
     }
   }
 
@@ -139,7 +156,9 @@ export function UploadWorkspace() {
     setOrders({ fileName: "sample-orders.csv", parsed: parsedOrders });
     setPayouts({ fileName: "sample-payout.csv", parsed: parsedPayouts });
     setOrdersMapping(ordersMappingFor(parsedOrders.cleanHeaders));
-    setPayoutsMapping(payoutsMappingFor(parsedPayouts.cleanHeaders));
+    const { mapping, preset } = payoutsMappingFor(parsedPayouts.cleanHeaders);
+    setPayoutsMapping(mapping);
+    setPayoutsPreset(preset);
   }
 
   const ordersSummary = summarize(orders, t);
@@ -260,6 +279,11 @@ export function UploadWorkspace() {
       {bothReady && (
         <div className="flex flex-col gap-4">
           <p className="text-sm text-neutral-600 dark:text-neutral-300">{t.mappingIntro}</p>
+          {payoutsPreset && (
+            <p className="text-sm text-amber-700 dark:text-amber-400">
+              {t.detectedPresetNote(payoutsPreset.courierName)}
+            </p>
+          )}
           <div className="grid gap-6 sm:grid-cols-2">
             <MappingForm
               title={t.ordersMappingTitle}

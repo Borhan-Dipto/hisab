@@ -33,6 +33,7 @@ export interface UiStrings {
   rowsRead: (n: number) => string;
   rowsReadWithProblems: (rows: number, problems: number) => string;
   mappingIntro: string;
+  detectedPresetNote: (courierName: string) => string;
   ordersMappingTitle: string;
   payoutMappingTitle: string;
   mappingAllMatched: string;
@@ -100,6 +101,8 @@ export const STRINGS: Record<Locale, UiStrings> = {
       `${rows} row${rows === 1 ? "" : "s"} read, ${problems} problem${problems === 1 ? "" : "s"} found`,
     mappingIntro:
       "We've guessed which column is which below — check them and fix anything that's wrong before continuing.",
+    detectedPresetNote: (courierName) =>
+      `Detected: ${courierName} payout report format — unverified, please confirm the mapping below against a real export.`,
     ordersMappingTitle: "Orders CSV columns",
     payoutMappingTitle: "Payout CSV columns",
     mappingAllMatched: "All required columns are matched.",
@@ -165,6 +168,8 @@ export const STRINGS: Record<Locale, UiStrings> = {
     rowsRead: (n) => `${n}টা রো পড়া হয়েছে`,
     rowsReadWithProblems: (rows, problems) => `${rows}টা রো পড়া হয়েছে, ${problems}টা সমস্যা পাওয়া গেছে`,
     mappingIntro: "নিচে কোন কলাম কোনটা তা অনুমান করা হয়েছে — এগিয়ে যাওয়ার আগে যাচাই করে ভুল থাকলে ঠিক করে নিন।",
+    detectedPresetNote: (courierName) =>
+      `সনাক্ত হয়েছে: ${courierName}-এর পেআউট রিপোর্ট ফরম্যাট — যাচাই করা হয়নি, নিচের ম্যাপিং একটা বাস্তব এক্সপোর্টের সাথে মিলিয়ে নিশ্চিত করুন।`,
     ordersMappingTitle: "অর্ডার CSV-এর কলাম",
     payoutMappingTitle: "পেআউট CSV-এর কলাম",
     mappingAllMatched: "প্রয়োজনীয় সব কলাম মিলে গেছে।",

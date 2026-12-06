@@ -42,7 +42,7 @@ Rules for every step:
 - [x] Handle 20,000+ rows smoothly (parse in a web worker)
 
 ## Phase 3 — Courier presets
-- [ ] Steadfast payout report preset (**unverified**)
+- [x] Steadfast payout report preset (**unverified**)
 - [ ] Pathao payout report preset (**unverified**)
 - [ ] RedX payout report preset (**unverified**)
 - [ ] Paperfly payout report preset (**unverified**)
