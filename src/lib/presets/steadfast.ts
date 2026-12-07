@@ -31,6 +31,3 @@ export const STEADFAST_PRESET: CourierPreset = {
     paid: "Payable",
   },
 };
-
-/** Every courier preset `detectPreset` checks a payout CSV's headers against, in this order. */
-export const COURIER_PRESETS: readonly CourierPreset[] = [STEADFAST_PRESET];

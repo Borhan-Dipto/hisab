@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { detectPreset, matchPreset } from "./detect";
-import { COURIER_PRESETS, STEADFAST_PRESET } from "./steadfast";
+import { COURIER_PRESETS } from "./registry";
+import { STEADFAST_PRESET } from "./steadfast";
+import { PATHAO_PRESET } from "./pathao";
 
 describe("every courier preset", () => {
   it("starts unverified", () => {
@@ -102,6 +104,22 @@ describe("detectPreset", () => {
     expect(result?.mapping.status).toBe("Status");
   });
 
+  it("returns the matching preset and its mapping for a Pathao-shaped file", () => {
+    const headers = [
+      "Merchant Order ID",
+      "Consignment ID",
+      "Recipient Phone",
+      "Order Status",
+      "Amount Collected",
+      "Delivery Fee",
+      "COD Charge",
+      "Payable",
+    ];
+    const result = detectPreset(headers);
+    expect(result?.preset.id).toBe("pathao");
+    expect(result?.mapping.orderId).toBe("Merchant Order ID");
+  });
+
   it("returns undefined for a shop's own order-list headers", () => {
     const headers = ["Order ID", "COD Amount", "Phone", "Customer Name", "Consignment ID", "Date"];
     expect(detectPreset(headers)).toBeUndefined();
@@ -117,5 +135,70 @@ describe("detectPreset", () => {
       "Net Paid",
     ];
     expect(detectPreset(headers)).toBeUndefined();
+  });
+
+  it("tries presets in order and does not let Pathao's header overlap with Steadfast's shadow it", () => {
+    // Steadfast is listed first in COURIER_PRESETS; a genuinely Steadfast-shaped file should
+    // still resolve to "steadfast" even though both presets share some header text in common
+    // (e.g. "Consignment ID", "Recipient Phone", "COD Charge", "Payable").
+    const steadfastHeaders = [
+      "Invoice",
+      "Consignment ID",
+      "Recipient Phone",
+      "Status",
+      "COD Amount",
+      "Delivery Charge",
+      "COD Charge",
+      "Payable",
+    ];
+    expect(detectPreset(steadfastHeaders)?.preset.id).toBe("steadfast");
+  });
+});
+
+describe("PATHAO_PRESET", () => {
+  it("matches its own exact header text", () => {
+    const headers = [
+      "Merchant Order ID",
+      "Consignment ID",
+      "Recipient Phone",
+      "Order Status",
+      "Amount Collected",
+      "Delivery Fee",
+      "COD Charge",
+      "Payable",
+    ];
+    expect(matchPreset(PATHAO_PRESET, headers)).toEqual({
+      orderId: "Merchant Order ID",
+      consignmentId: "Consignment ID",
+      phone: "Recipient Phone",
+      status: "Order Status",
+      collected: "Amount Collected",
+      deliveryCharge: "Delivery Fee",
+      codCharge: "COD Charge",
+      paid: "Payable",
+    });
+  });
+
+  it("is case- and punctuation-insensitive, like the generic guesser", () => {
+    const headers = ["merchant_order_id", "consignment_id", "order-status", "AMOUNT COLLECTED", "payable"];
+    expect(matchPreset(PATHAO_PRESET, headers)).toEqual({
+      orderId: "merchant_order_id",
+      consignmentId: "consignment_id",
+      status: "order-status",
+      collected: "AMOUNT COLLECTED",
+      paid: "payable",
+    });
+  });
+
+  it("refuses to match a Steadfast-worded file even though several fields overlap", () => {
+    // "Status", "COD Amount" and "Delivery Charge" aren't Pathao's header text ("Order Status",
+    // "Amount Collected", "Delivery Fee"), so this should fall short of Pathao's required fields.
+    const headers = ["Invoice", "Consignment ID", "Recipient Phone", "Status", "COD Amount", "Delivery Charge"];
+    expect(matchPreset(PATHAO_PRESET, headers)).toBeUndefined();
+  });
+
+  it("never matches by substring", () => {
+    const headers = ["Order Status History", "Amount Collected Total", "Net Payable Amount"];
+    expect(matchPreset(PATHAO_PRESET, headers)).toBeUndefined();
   });
 });

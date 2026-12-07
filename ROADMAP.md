@@ -43,7 +43,7 @@ Rules for every step:
 
 ## Phase 3 — Courier presets
 - [x] Steadfast payout report preset (**unverified**)
-- [ ] Pathao payout report preset (**unverified**)
+- [x] Pathao payout report preset (**unverified**)
 - [ ] RedX payout report preset (**unverified**)
 - [ ] Paperfly payout report preset (**unverified**)
 - [ ] Verify each preset against a real export and remove the flag

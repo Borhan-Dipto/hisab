@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-12-07
+- Pathao payout report preset (**unverified**): a payout CSV whose columns match Pathao's known
+  header text — "Merchant Order ID", "Consignment ID", "Recipient Phone", "Order Status", "Amount
+  Collected", "Delivery Fee", "COD Charge", "Payable" — is now auto-recognised and mapped the same
+  way Steadfast's preset works, with the same "unverified, please confirm against a real export"
+  banner. Four of these header names are confirmed from Pathao's own published order API
+  (`merchant_order_id`, `consignment_id`, `recipient_phone`, and the order-status field); the
+  collected/charge/payable header text follows common Bangladeshi courier-report wording, same as
+  Steadfast's unconfirmed fields — flagged as such in the code, not presented as verified. The
+  shared preset list (`src/lib/presets/registry.ts`) now holds both couriers, tried in order, with
+  tests confirming Pathao detects on its own header text, is case/punctuation-insensitive, never
+  matches by substring, and that a Steadfast-shaped file still resolves to Steadfast rather than
+  being shadowed by the fields the two presets happen to share. Checked with a real headless-browser
+  run against the production build: a synthetic Pathao-shaped payout CSV showed the detection
+  banner, filled in all 8 columns correctly, and reconciled to the right "still owed" figure; the
+  built-in sample data (which isn't shaped like any preset) still shows no detection banner; no
+  console errors; no horizontal scroll at 375px.
+
 ## 2026-12-06
 - Steadfast payout report preset (**unverified**): when a payout CSV's columns match Steadfast's
   known header text — "Invoice", "Consignment ID", "Recipient Phone", "Status", "COD Amount",

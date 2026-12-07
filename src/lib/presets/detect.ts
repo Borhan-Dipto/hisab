@@ -1,7 +1,7 @@
 import type { PayoutLineColumnMapping, PayoutLineField } from "../mapping/types";
 import { normalizeForMatch } from "../mapping/guess";
 import type { CourierPreset } from "./types";
-import { COURIER_PRESETS } from "./steadfast";
+import { COURIER_PRESETS } from "./registry";
 
 /**
  * Payout fields a preset must supply to ever be considered a match — the same fields the
