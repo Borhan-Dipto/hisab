@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-12-08
+- RedX payout report preset (**unverified**): a payout CSV whose columns match RedX's known
+  header text — "Merchant Invoice ID", "Tracking ID", "Customer Phone", "Status", "Cash Collection
+  Amount", "Delivery Charge", "COD Charge", "Payable" — is now auto-recognised and mapped the same
+  way the Steadfast and Pathao presets work, with the same "unverified, please confirm against a
+  real export" banner. Four of these header names are confirmed from RedX's own published
+  parcel-creation/tracking API (`merchant_invoice_id` / `invoice_number`, `customer_phone`,
+  `tracking_id`, and `status`) — note RedX's own wording is "customer", not "recipient" the way
+  Steadfast/Pathao phrase it, and RedX has no separately-documented consignment id, so `tracking_id`
+  fills that role here instead; the collected/charge/payable header text follows common Bangladeshi
+  courier-report wording, same as the already-unverified fields on the other two presets. The
+  shared preset list (`src/lib/presets/registry.ts`) now holds all three couriers, tried in order,
+  with tests confirming RedX detects on its own header text, is case/punctuation-insensitive,
+  never matches by substring, and that a genuinely RedX-shaped file still resolves to RedX rather
+  than being shadowed by the header text it shares with Steadfast/Pathao (and vice versa). Checked
+  with a real headless-browser run against the production build: a synthetic RedX-shaped orders +
+  payout CSV pair showed the "Detected: RedX" banner and auto-filled all 8 mapping fields
+  correctly; an unrelated courier-shaped payout file showed no false-positive banner; no console
+  errors; no horizontal scroll at 375px.
+
 ## 2026-12-07
 - Pathao payout report preset (**unverified**): a payout CSV whose columns match Pathao's known
   header text — "Merchant Order ID", "Consignment ID", "Recipient Phone", "Order Status", "Amount

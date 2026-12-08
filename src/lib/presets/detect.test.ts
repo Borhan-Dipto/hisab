@@ -3,6 +3,7 @@ import { detectPreset, matchPreset } from "./detect";
 import { COURIER_PRESETS } from "./registry";
 import { STEADFAST_PRESET } from "./steadfast";
 import { PATHAO_PRESET } from "./pathao";
+import { REDX_PRESET } from "./redx";
 
 describe("every courier preset", () => {
   it("starts unverified", () => {
@@ -120,6 +121,22 @@ describe("detectPreset", () => {
     expect(result?.mapping.orderId).toBe("Merchant Order ID");
   });
 
+  it("returns the matching preset and its mapping for a RedX-shaped file", () => {
+    const headers = [
+      "Merchant Invoice ID",
+      "Tracking ID",
+      "Customer Phone",
+      "Status",
+      "Cash Collection Amount",
+      "Delivery Charge",
+      "COD Charge",
+      "Payable",
+    ];
+    const result = detectPreset(headers);
+    expect(result?.preset.id).toBe("redx");
+    expect(result?.mapping.consignmentId).toBe("Tracking ID");
+  });
+
   it("returns undefined for a shop's own order-list headers", () => {
     const headers = ["Order ID", "COD Amount", "Phone", "Customer Name", "Consignment ID", "Date"];
     expect(detectPreset(headers)).toBeUndefined();
@@ -152,6 +169,23 @@ describe("detectPreset", () => {
       "Payable",
     ];
     expect(detectPreset(steadfastHeaders)?.preset.id).toBe("steadfast");
+  });
+
+  it("tries presets in order and does not let RedX's header overlap with Steadfast or Pathao shadow it", () => {
+    // RedX is listed last in COURIER_PRESETS; a genuinely RedX-shaped file should still resolve
+    // to "redx" even though it shares some header text with the other two (e.g. "Status",
+    // "Delivery Charge", "COD Charge", "Payable").
+    const redxHeaders = [
+      "Merchant Invoice ID",
+      "Tracking ID",
+      "Customer Phone",
+      "Status",
+      "Cash Collection Amount",
+      "Delivery Charge",
+      "COD Charge",
+      "Payable",
+    ];
+    expect(detectPreset(redxHeaders)?.preset.id).toBe("redx");
   });
 });
 
@@ -200,5 +234,59 @@ describe("PATHAO_PRESET", () => {
   it("never matches by substring", () => {
     const headers = ["Order Status History", "Amount Collected Total", "Net Payable Amount"];
     expect(matchPreset(PATHAO_PRESET, headers)).toBeUndefined();
+  });
+});
+
+describe("REDX_PRESET", () => {
+  it("matches its own exact header text", () => {
+    const headers = [
+      "Merchant Invoice ID",
+      "Tracking ID",
+      "Customer Phone",
+      "Status",
+      "Cash Collection Amount",
+      "Delivery Charge",
+      "COD Charge",
+      "Payable",
+    ];
+    expect(matchPreset(REDX_PRESET, headers)).toEqual({
+      orderId: "Merchant Invoice ID",
+      consignmentId: "Tracking ID",
+      phone: "Customer Phone",
+      status: "Status",
+      collected: "Cash Collection Amount",
+      deliveryCharge: "Delivery Charge",
+      codCharge: "COD Charge",
+      paid: "Payable",
+    });
+  });
+
+  it("is case- and punctuation-insensitive, like the generic guesser", () => {
+    const headers = ["merchant_invoice_id", "tracking-id", "STATUS", "cash collection amount", "payable"];
+    expect(matchPreset(REDX_PRESET, headers)).toEqual({
+      orderId: "merchant_invoice_id",
+      consignmentId: "tracking-id",
+      status: "STATUS",
+      collected: "cash collection amount",
+      paid: "payable",
+    });
+  });
+
+  it("refuses to match a Steadfast-worded file even though several fields overlap", () => {
+    // "Invoice", "Consignment ID" and "Recipient Phone" aren't RedX's header text ("Merchant
+    // Invoice ID", "Tracking ID", "Customer Phone"), so this should fall short of RedX's
+    // required fields.
+    const headers = ["Invoice", "Consignment ID", "Recipient Phone", "Status", "COD Amount", "Delivery Charge"];
+    expect(matchPreset(REDX_PRESET, headers)).toBeUndefined();
+  });
+
+  it("refuses to match when only the three required fields are present", () => {
+    const headers = ["Status", "Cash Collection Amount", "Payable"];
+    expect(matchPreset(REDX_PRESET, headers)).toBeUndefined();
+  });
+
+  it("never matches by substring", () => {
+    const headers = ["Order Status History", "Cash Collection Amount Total", "Net Payable Amount"];
+    expect(matchPreset(REDX_PRESET, headers)).toBeUndefined();
   });
 });
