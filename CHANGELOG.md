@@ -1,5 +1,31 @@
 # Changelog
 
+## 2026-12-09
+- Paperfly payout report preset (**unverified**): a payout CSV whose columns match Paperfly's
+  guessed header text — "Merchant Order Reference", "Tracking Number", "Customer Phone", "Status",
+  "Cash Collected", "Delivery Charge", "COD Charge", "Payable" — is now auto-recognised and mapped
+  the same way the Steadfast, Pathao and RedX presets work, with the same "unverified, please
+  confirm against a real export" banner. Paperfly has no public API reference, so this preset is
+  built instead from two third-party integration packages that wrap Paperfly's actual order API in
+  code: `custPhone` (documented there as "customer phone number") and `tracking_number` (the
+  literal key Paperfly's own order-creation response returns, so it fills the consignment-id role
+  the way RedX's `tracking_id` does) are confirmed Paperfly field names; the merchant's own order
+  reference is a confirmed field too, but only as the abbreviated `merOrderRef`, so "Merchant Order
+  Reference" is a guess at the fuller report-style spelling rather than a confirmed header; the
+  remaining fields (status, collected, delivery/COD charge, payable) follow common Bangladeshi
+  courier-report wording, same unconfirmed-field approach the other three presets already take.
+  Registered in `src/lib/presets/registry.ts` (now four couriers, tried in order) and exported from
+  `index.ts`. Added tests: Paperfly's own exact-header match, case/punctuation-insensitivity, no
+  substring matching, refusing a RedX-worded file, refusing on too-thin a match, and specifically
+  that a genuinely Paperfly-shaped file still resolves to "paperfly" rather than being shadowed by
+  the header text it shares with the other three presets. 15 new unit tests; full suite 251/251.
+  Lint, typecheck, test and build all passed. Checked with a real headless-browser run against the
+  production build: a synthetic Paperfly-shaped orders+payout CSV pair showed the "Detected:
+  Paperfly" banner and auto-filled all 8 mapping fields correctly; a Steadfast-shaped payout file
+  still showed the Steadfast banner (no false-positive Paperfly match); no console errors; no
+  horizontal scroll at 375px. Phase 3 now has one item left unchecked: verifying all four presets
+  against real exports and removing the "unverified" flag.
+
 ## 2026-12-08
 - RedX payout report preset (**unverified**): a payout CSV whose columns match RedX's known
   header text — "Merchant Invoice ID", "Tracking ID", "Customer Phone", "Status", "Cash Collection

@@ -45,7 +45,7 @@ Rules for every step:
 - [x] Steadfast payout report preset (**unverified**)
 - [x] Pathao payout report preset (**unverified**)
 - [x] RedX payout report preset (**unverified**)
-- [ ] Paperfly payout report preset (**unverified**)
+- [x] Paperfly payout report preset (**unverified**)
 - [ ] Verify each preset against a real export and remove the flag
 
 ## Phase 4 — Polish and release

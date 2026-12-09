@@ -4,6 +4,7 @@ import { COURIER_PRESETS } from "./registry";
 import { STEADFAST_PRESET } from "./steadfast";
 import { PATHAO_PRESET } from "./pathao";
 import { REDX_PRESET } from "./redx";
+import { PAPERFLY_PRESET } from "./paperfly";
 
 describe("every courier preset", () => {
   it("starts unverified", () => {
@@ -137,6 +138,22 @@ describe("detectPreset", () => {
     expect(result?.mapping.consignmentId).toBe("Tracking ID");
   });
 
+  it("returns the matching preset and its mapping for a Paperfly-shaped file", () => {
+    const headers = [
+      "Merchant Order Reference",
+      "Tracking Number",
+      "Customer Phone",
+      "Status",
+      "Cash Collected",
+      "Delivery Charge",
+      "COD Charge",
+      "Payable",
+    ];
+    const result = detectPreset(headers);
+    expect(result?.preset.id).toBe("paperfly");
+    expect(result?.mapping.consignmentId).toBe("Tracking Number");
+  });
+
   it("returns undefined for a shop's own order-list headers", () => {
     const headers = ["Order ID", "COD Amount", "Phone", "Customer Name", "Consignment ID", "Date"];
     expect(detectPreset(headers)).toBeUndefined();
@@ -186,6 +203,23 @@ describe("detectPreset", () => {
       "Payable",
     ];
     expect(detectPreset(redxHeaders)?.preset.id).toBe("redx");
+  });
+
+  it("tries presets in order and does not let Paperfly's header overlap with the other three shadow it", () => {
+    // Paperfly is listed last in COURIER_PRESETS; a genuinely Paperfly-shaped file should still
+    // resolve to "paperfly" even though it shares header text with RedX ("Customer Phone") and
+    // with all three others ("Status", "Delivery Charge", "COD Charge", "Payable").
+    const paperflyHeaders = [
+      "Merchant Order Reference",
+      "Tracking Number",
+      "Customer Phone",
+      "Status",
+      "Cash Collected",
+      "Delivery Charge",
+      "COD Charge",
+      "Payable",
+    ];
+    expect(detectPreset(paperflyHeaders)?.preset.id).toBe("paperfly");
   });
 });
 
@@ -288,5 +322,58 @@ describe("REDX_PRESET", () => {
   it("never matches by substring", () => {
     const headers = ["Order Status History", "Cash Collection Amount Total", "Net Payable Amount"];
     expect(matchPreset(REDX_PRESET, headers)).toBeUndefined();
+  });
+});
+
+describe("PAPERFLY_PRESET", () => {
+  it("matches its own exact header text", () => {
+    const headers = [
+      "Merchant Order Reference",
+      "Tracking Number",
+      "Customer Phone",
+      "Status",
+      "Cash Collected",
+      "Delivery Charge",
+      "COD Charge",
+      "Payable",
+    ];
+    expect(matchPreset(PAPERFLY_PRESET, headers)).toEqual({
+      orderId: "Merchant Order Reference",
+      consignmentId: "Tracking Number",
+      phone: "Customer Phone",
+      status: "Status",
+      collected: "Cash Collected",
+      deliveryCharge: "Delivery Charge",
+      codCharge: "COD Charge",
+      paid: "Payable",
+    });
+  });
+
+  it("is case- and punctuation-insensitive, like the generic guesser", () => {
+    const headers = ["merchant_order_reference", "tracking-number", "STATUS", "cash collected", "payable"];
+    expect(matchPreset(PAPERFLY_PRESET, headers)).toEqual({
+      orderId: "merchant_order_reference",
+      consignmentId: "tracking-number",
+      status: "STATUS",
+      collected: "cash collected",
+      paid: "payable",
+    });
+  });
+
+  it("refuses to match a RedX-worded file even though several fields overlap", () => {
+    // "Merchant Invoice ID" and "Tracking ID" aren't Paperfly's header text ("Merchant Order
+    // Reference", "Tracking Number"), so this should fall short of Paperfly's required fields.
+    const headers = ["Merchant Invoice ID", "Tracking ID", "Customer Phone", "Status", "Cash Collection Amount"];
+    expect(matchPreset(PAPERFLY_PRESET, headers)).toBeUndefined();
+  });
+
+  it("refuses to match when only the three required fields are present", () => {
+    const headers = ["Status", "Cash Collected", "Payable"];
+    expect(matchPreset(PAPERFLY_PRESET, headers)).toBeUndefined();
+  });
+
+  it("never matches by substring", () => {
+    const headers = ["Order Status History", "Cash Collected Total", "Net Payable Amount"];
+    expect(matchPreset(PAPERFLY_PRESET, headers)).toBeUndefined();
   });
 });
