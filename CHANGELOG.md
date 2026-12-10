@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-10
+- Landing section explaining the problem and the three-step flow: the homepage now opens with a
+  short "The problem" explainer (couriers settle COD payouts in their own format, and shops rarely
+  have time to check it against their own order book by hand, so shortfalls and return-charge
+  disputes go unnoticed) followed by a three-step "How it works" card row — upload two CSVs, check
+  the column mapping, see what's still owed — and a one-line privacy note that nothing leaves the
+  browser, before the existing sample-data banner and upload dropzones. New `landing-section.tsx`
+  takes `locale` as a prop (matching the pattern already used by `SummaryCards`/`MappingForm`) and
+  reuses the same `STRINGS` dictionary, so it switches between English and Bangla with the existing
+  toggle; plain semantic markup only (headings, paragraphs, an ordered list for the steps), so it
+  needs no extra keyboard handling. No `src/lib` change, so no new unit tests this time — checked
+  instead with a real headless-browser run against the production build in both English and Bangla
+  and in both light and dark theme: the problem heading and all three steps render with correct
+  text in each language, no console errors, and `document.documentElement.scrollWidth` stays at
+  375px (no horizontal scroll) in every combination. Lint, typecheck, test (251/251) and build all
+  passed.
+
 ## 2026-12-09
 - Paperfly payout report preset (**unverified**): a payout CSV whose columns match Paperfly's
   guessed header text — "Merchant Order Reference", "Tracking Number", "Customer Phone", "Status",

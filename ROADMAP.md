@@ -49,7 +49,7 @@ Rules for every step:
 - [ ] Verify each preset against a real export and remove the flag
 
 ## Phase 4 — Polish and release
-- [ ] Landing section explaining the problem and the three-step flow
+- [x] Landing section explaining the problem and the three-step flow
 - [ ] Screenshots and a short demo GIF in the README
 - [ ] End-to-end test of the full upload → results flow
 - [ ] Deploy to Vercel and add the live link

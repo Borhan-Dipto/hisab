@@ -20,6 +20,16 @@ export const DEFAULT_LOCALE: Locale = "en";
 export interface UiStrings {
   appTitle: string;
   appIntro: string;
+  landingProblemHeading: string;
+  landingProblemBody: string;
+  landingStepsHeading: string;
+  landingStep1Title: string;
+  landingStep1Body: string;
+  landingStep2Title: string;
+  landingStep2Body: string;
+  landingStep3Title: string;
+  landingStep3Body: string;
+  landingPrivacyNote: string;
   sampleBannerIntro: string;
   trySampleButton: string;
   downloadSampleOrders: string;
@@ -85,6 +95,17 @@ export const STRINGS: Record<Locale, UiStrings> = {
   en: {
     appTitle: "Hisab",
     appIntro: "Match your courier's cash-on-delivery payouts against your orders and see what you are still owed.",
+    landingProblemHeading: "The problem",
+    landingProblemBody:
+      "Couriers settle cash-on-delivery payouts in their own CSV, in their own format — and shops rarely have time to check it against their own order book by hand. Shortfalls, missed payouts and return-charge disputes go unnoticed for weeks.",
+    landingStepsHeading: "How it works",
+    landingStep1Title: "1. Upload two CSVs",
+    landingStep1Body: "Your own order list, and the payout report your courier sent you.",
+    landingStep2Title: "2. Check the column mapping",
+    landingStep2Body: "Hisab guesses which column is which — fix anything it got wrong.",
+    landingStep3Title: "3. See what you're still owed",
+    landingStep3Body: "A full breakdown per order, plus the total still outstanding.",
+    landingPrivacyNote: "Everything runs in your browser — your order and customer data is never uploaded anywhere.",
     sampleBannerIntro:
       "New here? Load a made-up shop's orders and payout report to see how reconciliation works, or download the two files to see the format hisab expects.",
     trySampleButton: "Try with sample data",
@@ -154,6 +175,17 @@ export const STRINGS: Record<Locale, UiStrings> = {
   bn: {
     appTitle: "হিসাব",
     appIntro: "আপনার কুরিয়ারের ক্যাশ-অন-ডেলিভারি পেআউট আপনার অর্ডারের সাথে মিলিয়ে দেখুন আপনি এখনো কত টাকা পাবেন।",
+    landingProblemHeading: "সমস্যাটা কী",
+    landingProblemBody:
+      "কুরিয়ার তাদের নিজস্ব ফরম্যাটে পেআউট হিসাব পাঠায়, আর শপগুলোর হাতে সময় থাকে না সেটা নিজেদের অর্ডারের সাথে মিলিয়ে দেখার। এর ফলে কম টাকা পাওয়া, বাদ পড়া পেআউট বা রিটার্ন চার্জের গরমিল সপ্তাহের পর সপ্তাহ ধরা পড়ে না।",
+    landingStepsHeading: "যেভাবে কাজ করে",
+    landingStep1Title: "১. দুটো CSV আপলোড করুন",
+    landingStep1Body: "আপনার নিজের অর্ডার লিস্ট, আর আপনার কুরিয়ারের পাঠানো পেআউট রিপোর্ট।",
+    landingStep2Title: "২. কলাম ম্যাপিং যাচাই করুন",
+    landingStep2Body: "hisab অনুমান করে কোন কলাম কোনটা — ভুল থাকলে ঠিক করে নিন।",
+    landingStep3Title: "৩. দেখুন কত টাকা এখনো বকেয়া",
+    landingStep3Body: "প্রতিটা অর্ডারের পূর্ণ হিসাব, আর মোট কত টাকা বাকি আছে তার যোগফল।",
+    landingPrivacyNote: "সবকিছু আপনার ব্রাউজারেই চলে — আপনার অর্ডার বা কাস্টমারের তথ্য কখনো কোনো সার্ভারে পাঠানো হয় না।",
     sampleBannerIntro:
       "নতুন? একটা বানানো শপের অর্ডার আর পেআউট রিপোর্ট লোড করে দেখে নিন রিকনসিলিয়েশন কীভাবে কাজ করে, অথবা ফাইল দুটো ডাউনলোড করে hisab-এর প্রত্যাশিত ফরম্যাট দেখুন।",
     trySampleButton: "নমুনা ডেটা দিয়ে দেখুন",

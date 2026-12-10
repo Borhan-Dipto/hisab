@@ -22,6 +22,7 @@ import { downloadTextFile } from "./download-text-file";
 import { FileDropzone } from "./file-dropzone";
 import { STRINGS } from "./i18n";
 import type { Locale } from "./i18n";
+import { LandingSection } from "./landing-section";
 import { MappingForm } from "./mapping-form";
 import { ResultsTable } from "./results-table";
 import { SAMPLE_ORDERS_CSV, SAMPLE_PAYOUT_CSV } from "./sample-data";
@@ -224,6 +225,8 @@ export function UploadWorkspace() {
           </div>
         </div>
       </div>
+
+      <LandingSection locale={locale} />
 
       <div
         id="main-content"
