@@ -4,6 +4,8 @@
 
 > 🚧 In active development. Follow progress in [ROADMAP.md](./ROADMAP.md) and [CHANGELOG.md](./CHANGELOG.md).
 
+![Hisab demo: loading sample data and reviewing the reconciliation results](./public/screenshots/demo.gif)
+
 ## The problem
 
 Most online shops in Bangladesh sell on cash on delivery through couriers such as Steadfast, Pathao and RedX.
@@ -30,6 +32,16 @@ Upload your order list and the courier's payout report. Hisab matches them and t
 
 Matching is forgiving of real-world data: order ids in any case, Bangla digits (`১২৫০`),
 amounts like `৳1,250` or `Tk. 1250.50`, and phone numbers in any format (`+880 1712-345678`, `01712345678`).
+
+## Screenshots
+
+| Landing page | Results, with dark mode |
+| --- | --- |
+| ![Landing page explaining the problem and the three-step flow](./public/screenshots/01-landing.png) | ![Reconciliation results in dark mode: summary cards and a status-filterable table](./public/screenshots/03-dark-results.png) |
+
+| Results (light mode) | বাংলা ইন্টারফেস |
+| --- | --- |
+| ![Reconciliation results in light mode](./public/screenshots/02-results.png) | ![Same results screen with the Bangla interface toggle on](./public/screenshots/04-bangla-results.png) |
 
 ## Privacy
 

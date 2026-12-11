@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-11
+- Screenshots and a short demo GIF in the README: four screenshots (the landing page; the
+  reconciliation results with summary cards and the status-filterable table, in light mode, dark
+  mode, and with the Bangla interface toggle on) plus a short animated GIF of the actual flow —
+  landing page, clicking "Try with sample data", scrolling through the auto-filled column mapping,
+  and the results table populating with all eight possible statuses. Captured against the real
+  production build (`next build && next start`) with Playwright at a real 1280×900 (screenshots,
+  2x scale) and 1100×720 (recording) viewport — no mockups or hand-edited images — and saved to
+  `public/screenshots/`. No `src/lib` or app code changed, so no new unit tests; verified by
+  re-reading the generated images and sample GIF frames to confirm they show the real app, not a
+  placeholder.
+
 ## 2026-12-10
 - Landing section explaining the problem and the three-step flow: the homepage now opens with a
   short "The problem" explainer (couriers settle COD payouts in their own format, and shops rarely

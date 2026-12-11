@@ -50,7 +50,7 @@ Rules for every step:
 
 ## Phase 4 — Polish and release
 - [x] Landing section explaining the problem and the three-step flow
-- [ ] Screenshots and a short demo GIF in the README
+- [x] Screenshots and a short demo GIF in the README
 - [ ] End-to-end test of the full upload → results flow
 - [ ] Deploy to Vercel and add the live link
 - [ ] v1.0.0 release notes
