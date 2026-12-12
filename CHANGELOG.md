@@ -1,5 +1,28 @@
 # Changelog
 
+## 2026-12-12
+- End-to-end test of the full upload → results flow: a real Playwright suite (`e2e/`) now runs
+  the thing every previous changelog entry's "checked with a real headless-browser run" note was
+  doing by hand — against an actual production build (`next build && next start`), not dev mode.
+  Covers: loading the "Try with sample data" button and confirming both mapping panels auto-match
+  every required column, the results table rendering one row per sample order (8/8) with a real
+  "Returned" status on the one sample order whose payout line says so, the "Still owed" summary
+  card showing a real ৳ amount, the free-text search narrowing and clearing correctly, the "Export
+  CSV" button producing a real downloaded file containing the expected order IDs, the "Print
+  report" dialog opening and closing, the Bangla/English toggle switching the whole interface
+  (header and "Results"/"ফলাফল" heading both) without losing the loaded data, and no horizontal
+  scroll at a 375px mobile width. `@playwright/test` is pinned to 1.63.0 to match the Chromium
+  build already available in this environment rather than the latest release, which expects a
+  newer browser build not present here. New `playwright.config.ts` builds and starts the app on
+  port 4173 for the test run (reusing an existing build when `CI` is set, so the GitHub Actions
+  job's own `npm run build` step isn't redone); new `vitest.config.ts` excludes `e2e/` from
+  Vitest's own run, since its default include pattern otherwise picks up Playwright's `*.spec.ts`
+  files and tries to run them as Vitest tests. CI now installs Chromium
+  (`playwright install --with-deps chromium`) and runs `npm run test:e2e` as its last step. No
+  `src/lib` change, so no new unit tests; the engine's own 251 unit tests, lint, typecheck and
+  `next build` all still pass, and the full Playwright suite (5 tests) passes against the real
+  production build.
+
 ## 2026-12-11
 - Screenshots and a short demo GIF in the README: four screenshots (the landing page; the
   reconciliation results with summary cards and the status-filterable table, in light mode, dark
