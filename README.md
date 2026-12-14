@@ -46,6 +46,8 @@ amounts like `৳1,250` or `Tk. 1250.50`, and phone numbers in any format (`+880
 ## Privacy
 
 Hisab runs entirely in your browser. Your order and customer data is never uploaded to a server.
+The running app serves a full Privacy Policy and Terms of Service at `/privacy` and `/terms`
+(linked from the footer on every page).
 
 ## Tech stack
 

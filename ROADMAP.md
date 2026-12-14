@@ -71,7 +71,7 @@ checklist for hisab specifically.
 - [ ] Billing: manual bKash/Nagad payment + manual activation to start; move to
       SSLCommerz (bKash/Nagad/Rocket/cards) once there's real paying demand
 - [ ] Usage limits enforced per plan (e.g. a free-tier monthly order cap)
-- [ ] Terms of Service and Privacy Policy — the app handles real customer order
+- [x] Terms of Service and Privacy Policy — the app handles real customer order
       data, so this is explicit, not boilerplate
 - [ ] Production deploy on a real custom domain
 - [ ] Launch bar met: a stranger lands on the page, understands the problem in

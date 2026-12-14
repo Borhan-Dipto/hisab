@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-14
+- Terms of Service and Privacy Policy pages (`/terms`, `/privacy`), linked from a new footer on
+  every page: plain-language terms covering what Hisab is, the "no warranty — check the numbers
+  yourself" disclaimer for the still-unverified courier presets, acceptable use, and liability;
+  and a privacy policy stating plainly that order and payout data never leaves your browser (no
+  server to send it to), what the app does keep in `localStorage` (remembered column mappings,
+  language/theme choice), and that there are no accounts, tracking scripts or cookies yet. Both
+  pages flag themselves as plain-language text that hasn't been reviewed by a lawyer and should
+  be before Hisab starts handling accounts or payments. No `src/lib` change, so no new unit
+  tests; checked with a real headless-browser run against the production build: both pages and
+  the updated home page have no horizontal scroll at 375px in light or dark theme, no console
+  errors, the footer's Privacy/Terms links are reachable by keyboard (Tab) from the home page,
+  and clicking through home → Privacy → home → Terms → Privacy all navigated correctly. Lint,
+  typecheck, test (251/251) and build all passed.
+
 ## 2026-12-12
 - End-to-end test of the full upload → results flow: a real Playwright suite (`e2e/`) now runs
   the thing every previous changelog entry's "checked with a real headless-browser run" note was

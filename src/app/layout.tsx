@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { Footer } from "./footer";
 
 export const metadata: Metadata = {
   title: "Hisab — COD payout reconciliation",
@@ -31,7 +32,10 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: SET_INITIAL_THEME_SCRIPT }} />
       </head>
-      <body className="antialiased">{children}</body>
+      <body className="flex min-h-screen flex-col antialiased">
+        {children}
+        <Footer />
+      </body>
     </html>
   );
 }
