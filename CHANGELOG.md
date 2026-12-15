@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-15
+- Pricing page (`/pricing`), linked from the footer: a Free plan describing exactly what Hisab
+  already does today (one shop, unlimited uploads, the full reconciliation engine, all four
+  courier presets, CSV export, printable reports, Bangla/English and dark mode — no account
+  needed), and a "Shop" plan marked **coming soon** for signed-in accounts with saved mappings,
+  multi-courier/multi-period history, and re-exportable past reports. The proposed ৳499/month
+  price and the plan's features come from `portfolio-strategy.md`'s Phase 5 checklist and are
+  flagged on the page itself as a proposed starting price, not one Borhan has confirmed. No
+  sign-up form or payment link is shown, since accounts and billing don't exist yet — the page
+  points to the GitHub issues page for real interest instead of implying a feature that isn't
+  there. No `src/lib` change, so no new unit tests; checked with a real headless-browser run
+  against the production build: no horizontal scroll at 375px in light or dark theme, zero
+  console errors, the new footer link is reachable by keyboard (Tab) from the home page, and
+  clicking it navigates to `/pricing` correctly. Lint, typecheck, test (251/251) and build all
+  passed.
+
 ## 2026-12-14
 - Terms of Service and Privacy Policy pages (`/terms`, `/privacy`), linked from a new footer on
   every page: plain-language terms covering what Hisab is, the "no warranty — check the numbers

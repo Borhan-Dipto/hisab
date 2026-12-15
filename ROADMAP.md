@@ -66,7 +66,7 @@ checklist for hisab specifically.
       run history per shop, instead of re-mapping columns on every visit
 - [ ] Keep history across multiple couriers and payout periods, not just the
       latest upload
-- [ ] Pricing page: a free tier (one shop, manual upload, no saved history) and
+- [x] Pricing page: a free tier (one shop, manual upload, no saved history) and
       a paid tier (saved presets, multi-courier, full history, PDF/CSV export)
 - [ ] Billing: manual bKash/Nagad payment + manual activation to start; move to
       SSLCommerz (bKash/Nagad/Rocket/cards) once there's real paying demand
